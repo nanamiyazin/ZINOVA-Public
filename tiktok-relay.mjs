@@ -207,12 +207,13 @@ function scheduleRetry(room, minWait = 0) {
 
 // ギフト・いいね・フォローの受け取り(TikTokへ直接つなぐときも、TikFinity経由のときも、同じ処理を使う)
 const RECENT_GIFTS = new Map();
-function onGiftEv(room, data) {
+function onGiftEv(room, data, opt = {}) {
   const g = normGift(data);
   if (!g) return;
-  log(`[@${room.id}] ギフト: ${g.nickname} → ${g.giftName} ×${g.repeatCount} (ID ${g.giftId ?? 'なし'})`);
+  log(`[@${room.id}] ギフト${opt.fake ? '(ライブと同じ流れのテスト' + (opt.counted ? '・集計に数える' : '') + ')' : ''}: ${g.nickname} → ${g.giftName} ×${g.repeatCount} (ID ${g.giftId ?? 'なし'})`);
+  if (opt.fake && !opt.counted) g.test = true;   // 集計に数えないテスト(ページ側が、コインに数えない)
   // TikFinityなどが、同じギフトを「日本語の名前」と「英語の名前」の2つで続けて送ってくることがある。同じ人・同じID・同じ個数で、名前だけ違うものが1秒以内に届いたら、2つめは捨てる(1回だけ処理)
-  if (g.giftId != null && g.giftId !== '') {
+  if (!opt.fake && g.giftId != null && g.giftId !== '') {
     const now = Date.now(), dk = `${room.id}|${g.nickname}|${g.giftId}|${g.repeatCount}`, pv0 = RECENT_GIFTS.get(dk);
     if (pv0 && pv0.name !== g.giftName && now - pv0.t < 1000) { log(`  └ 同じID(${g.giftId})の別の名前のため、1回だけ処理します(「${g.giftName}」は処理しません)`); return; }
     RECENT_GIFTS.set(dk, { name: g.giftName, t: now });
@@ -656,6 +657,8 @@ httpServer.listen(PORT, HOST);
 const toAll = (obj) => { for (const c of wss.clients) send(c, obj); };
 // 長く何も送られない間に、ブラウザやネットワークが接続を切ってしまわないよう、20秒ごとに通信を送る(切らずに保つだけ)
 setInterval(() => { for (const c of wss.clients) { try { if (c.readyState === 1) c.ping(); } catch {} } }, 20000).unref?.();
+// オーバーレイが「つながっているつもりで、実は止まっている」状態に気づけるよう、10秒ごとに合図を送る
+setInterval(() => { for (const c of wss.clients) { try { if (c.readyState === 1) c.send('{"type":"hb"}'); } catch {} } }, 10000).unref?.();
 const pv = createPavlok({
   key: process.env.PAVLOK_API_KEY || '',
   url: process.env.PAVLOK_API_URL || undefined,
@@ -947,6 +950,9 @@ setInterval(() => { imgSweep(); trashPurge(); }, 6 * 3600 * 1000).unref?.();   /
 log(`保存先(PCのフォルダ): store に ${STORE.size} 件`);
 const storeOk = (k) => typeof k === 'string' && k.length >= 1 && k.length <= 150 && !/[\u0000-\u001f]/.test(k) && !STORE_SKIP.has(k);
 
+// 開発用(Dev)のフォルダだけ: dev.txt があると、「ライブと同じ流れで送る」ボタンが使える(配布版には dev.txt を入れません)
+const IS_DEV = existsSync(new URL('./dev.txt', import.meta.url));
+let DASH = null;   // ダッシュボードのページがつないでいる経路(id・TikFinity経由か・URL)
 let WINST = null;   // いまのWin数(ページから送られてきた値)。あとからつながった配信用オーバーレイにも渡します
 wss.on('connection', (ws) => {
   clearTimeout(quitTimer);   // ページが開いている間は終了しない
@@ -954,6 +960,7 @@ wss.on('connection', (ws) => {
   if (PAGE_NEW) send(ws, { type: 'pageNew', hash: PAGE_NEW });
   if (CODE_PENDING.length) send(ws, { type: 'codeUpdate', files: CODE_PENDING });
   send(ws, pv.state());
+  send(ws, { type: 'dev', on: IS_DEV });
   send(ws, mc.state());
   if (WINST) send(ws, { type: 'win', ...WINST });
   if (TMST) send(ws, { type: 'timer', ...TMST });
@@ -969,15 +976,26 @@ wss.on('connection', (ws) => {
     const room = getRoom(id, manual, src, tfUrl);
     room.clients.add(ws);
     ws._room = room;
+    log(`  ページがつながりました(${room.src === 'tikfinity' ? 'TikFinity経由' : '直接'} / このルームのページ: ${room.clients.size}台)`);
     if (room.status) send(ws, room.status);
     if (room.gifts.length) send(ws, { type: 'giftList', gifts: room.gifts });
   };
+  ws._rejoin = (id, src, tf) => join(id, false, src, tf);
   if (CLI_ID) join(CLI_ID);
   send(ws, mcsrv.state()); mcsrv.lines().forEach((line) => send(ws, { type: 'mcSrvLog', line }));
   ws.on('message', (buf) => {
     let m;
     try { m = JSON.parse(String(buf)); } catch { return; }
-    if (m.type === 'hello') join(CLI_ID || m.uniqueId, m.manual === true, m.src === 'tikfinity' ? 'tikfinity' : '', String(m.tfUrl || ''));
+    if (m.type === 'hello') {
+      // 配信用オーバーレイ(OBS・プレビュー)は、ダッシュボードと同じルームにつなぐ(別の経路につながって、ギフトが届かなくなるのを防ぐ)
+      ws._ov = m.ov === true;
+      let id = CLI_ID || m.uniqueId, src = m.src === 'tikfinity' ? 'tikfinity' : '', tf = String(m.tfUrl || ''), manual = m.manual === true;
+      if (!ws._ov) {
+        DASH = { id, src, tf };
+        for (const c of wss.clients) if (c !== ws && c._ov && c._rejoin) c._rejoin(id, src, tf);
+      } else if (DASH) { id = DASH.id; src = DASH.src; tf = DASH.tf; manual = false; }
+      join(id, manual, src, tf);
+    }
     else if (m.type === 'autoConn') { AUTO = m.on !== false; log(`自動接続: ${AUTO ? 'オン' : 'オフ'}`); if (AUTO) for (const rm of rooms.values()) if (!rm.starting && rm.status?.state !== 'connected' && rm.clients.size) scheduleRetry(rm); }
     else if (m.type === 'storeSet' || m.type === 'storeDel') {   // ページの保存データ(1件)を、store フォルダに書く/消す
       if (!codeOk(String(m.code || ''))) return;
@@ -1133,6 +1151,12 @@ wss.on('connection', (ws) => {
       if (ws._room && codeOk(String(m.code || ''))) broadcast(ws._room, { type: 'manual', name: String(m.name || '').slice(0, 40), nickname: String(m.nickname || 'あなた').slice(0, 30) });
       else send(ws, { type: 'pavlokResult', ok: false, message: ws._room ? '接続コードが違います' : '先にTikTokに接続してください' });
     }
+    else if (m.type === 'fakeGift') {
+      if (!IS_DEV) return;   // ページの「ライブと同じ流れで送る」: 本物のギフトと同じ入り口で処理する
+      if (!codeOk(String(m.code || ''))) send(ws, { type: 'ovSaved', ok: false, message: '接続コードが違います' });
+      else if (ws._room && m.name) { log(`  └ ライブと同じ流れのテスト: このルームのページ ${ws._room.clients.size}台に配ります`); onGiftEv(ws._room, { giftName: String(m.name).slice(0, 60), giftId: m.id || null, diamondCount: Math.max(0, Math.round(+m.coins || 0)), repeatCount: Math.max(1, Math.min(99, Math.round(+m.count || 1))), nickname: String(m.nickname || 'テスト').slice(0, 30) }, { fake: true, counted: m.counted === true }); }
+    }
+    else if (m.type === 'ovRecv') { log(`  └ オーバーレイ(${String(m.only || '全部入り').slice(0, 20)})が受け取りました: ${String(m.name || '').slice(0, 40)}`); }   // 配信用オーバーレイに、ギフトが届いたか確かめる用
     else if (m.type === 'pavlokConfig') { pv.setRules(m.rules); if (m.wake != null) pv.setWake(m.wake); }
     else if (m.type === 'pavlokArm') send(ws, { type: 'pavlokResult', ...pv.arm(ws, String(m.code || ''), PV_CODE) });
     else if (m.type === 'pavlokKeys') send(ws, { type: 'pavlokResult', ...pv.setKeys(String(m.code || ''), PV_CODE, m.keys) });

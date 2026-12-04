@@ -697,6 +697,7 @@ h2.fold:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radi
 .scard .sprob b{min-width:44px;text-align:right}
 .scard .sprob .sl{font-size:12px;color:var(--sub);white-space:nowrap}
 .scard .tst{padding:3px 8px;font-size:12px;white-space:nowrap}
+.tlive{display:none}html.isdev .tlive{display:inline-block}
 .scard .rm{padding:2px 8px;font-size:13px;line-height:1.4}
 .sprev{border:none;background:none;color:var(--sub);font:inherit;font-size:12px;padding:2px 0;cursor:pointer;text-align:left}
 .sprev:hover{color:var(--ac)}
@@ -1307,6 +1308,10 @@ function ovTestSend(name,coins,count,user,seed){   // テストの発動を、�
   try{const ws=(typeof tk!=='undefined')&&tk.ws,code=String(window.RELAY_CODE||(document.getElementById('mccode')||{}).value||'').trim();
     if(ws&&ws.readyState===1&&code)ws.send(JSON.stringify({type:'ovTest',code,giftName:name,diamondCount:coins,repeatCount:count,nickname:user,seed}))}catch(e){}
 }
+// ライブと同じ流れで送る: 中継が「本物のギフトが届いた」ときと同じ入り口で処理する(ログ・Pavlok・ガチャ・効果音・トリガー・OBS・ギフト記録が、すべて本物と同じに動く)。Shiftを押しながらだと、コインや集計にも数える。TikTokにつながっていないときは、ふつうのテストで出す
+function liveSend(g,ev){try{if(!window.__DEV)return;const cnt=!!(ev&&ev.shiftKey);
+  if(tk&&tk.ws&&tk.ws.readyState===1&&tk.live&&window.RELAY_CODE){tk.ws.send(JSON.stringify({type:'fakeGift',code:String(window.RELAY_CODE),name:String(g.n).slice(0,60),id:g.id||'',coins:Math.round(+g.c||0),count:1,nickname:'テスト',counted:cnt}));return}
+  onGiftT({user:'テスト',gift:g,count:1})}catch(e){}}
 function onGiftT(a){const seed=newSeed();window.__noCap=true;try{onGift(Object.assign({},a,{seed}))}finally{window.__noCap=false}ovTestSend(a.gift.n,a.gift.c,a.count||1,a.user,seed)}
 function onGift({user,gift,count=1,seed}){const TST=!!window.__noCap;   // テスト・手動の発動は、コイン数・応援ランキング・ギフトの数には数えない
   if(!TST)try{cntGift(gift,count)}catch(e){}if(ensureCfg(gift).fx===false)return;tvGift(gift);{const wc=slotCfg[gift.n];if(wc&&wc.win&&!wc.winOff&&wc.listed&&wc.on&&window.wlAdd)window.wlAdd(window.mulWin(wc))}   // トリガーが発動したときのWin数の増減
@@ -1516,8 +1521,8 @@ function mkSlotChip(g){
   tm.innerHTML=`<span class="tn" title="${esc(c.label||gDisp(g))}">${esc(c.label||gDisp(g))}</span><span class="sub"></span><span class="tv" title="${esc(snd)}">${esc(snd)}</span><span class="tc">${esc(info)}${sndReady?' / '+((c.pre||0)+1)+(PRESETS[c.pre||0]&&String(PRESETS[c.pre||0].name||'').trim()?': '+esc(String(PRESETS[c.pre||0].name).trim()):''):''}</span>`;
   const ocb=document.createElement('input');ocb.type='checkbox';ocb.className='ton';ocb.checked=!!c.on;ocb.title='オン/オフ';
   ocb.onchange=()=>{c.on=ocb.checked;saveCfg();buildCfg()};
-  const gb=document.createElement('button');gb.type='button';gb.className='tx';gb.textContent='▶';gb.title='テスト(演出を1回出す)';gb.style.color='var(--ac)';
-  gb.onclick=()=>onGiftT({user:USERS[Math.random()*USERS.length|0],gift:g,count:1});
+  const gb=document.createElement('button');gb.type='button';gb.className='tx';gb.textContent='▶';gb.title='テスト(演出を1回出す)'+(window.__DEV?'。Altを押しながらだと、ライブと同じ流れで送ります(Alt+Shiftだと、集計にも数えます)':'');gb.style.color='var(--ac)';
+  gb.onclick=e=>{if(e&&e.altKey&&window.__DEV)liveSend(g,e);else onGiftT({user:USERS[Math.random()*USERS.length|0],gift:g,count:1})};
   const tx=document.createElement('button');tx.type='button';tx.className='tx';tx.textContent='🗑';tx.title='一覧から外す';
   tx.onclick=()=>{resetSlot(g);buildCfg()};
   {const ok=v=>typeof v==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,/.test(v);
@@ -1543,7 +1548,7 @@ function mkSlotChip(g){
 // ギフト1つぶんの、スロット/ガチャの設定の札(スロット設定の一覧と、トリガーの変更画面の両方で使う)
 function mkSlotCard(g,onRemove,onMode){
     const c=slotCfg[g.n],card=document.createElement('div');card.className='scard gwrap';
-    card.innerHTML=`<div class="shead slotrow"><label><input type="checkbox" ${c.on?'checked':''}> ${gIcon(g)} ${esc(gDisp(g))}${g.like?'':`(${g.c})`}</label><select><option value="slot">スロット</option><option value="gacha">ガチャ</option></select><button class="tst" title="このギフトが届いたときの演出(スロット/ガチャ・効果音)を、右のプレビューで試します">▶ テスト</button><button class="rm" title="一覧から外す">🗑</button></div><div class="sprob"><span class="sl">当選確率</span><input type="range" min="0" max="100" step="0.5" value="${c.p}"><b>${c.p}%</b></div>`;
+    card.innerHTML=`<div class="shead slotrow"><label><input type="checkbox" ${c.on?'checked':''}> ${gIcon(g)} ${esc(gDisp(g))}${g.like?'':`(${g.c})`}</label><select><option value="slot">スロット</option><option value="gacha">ガチャ</option></select><button class="tst" title="このギフトが届いたときの演出(スロット/ガチャ・効果音)を、右のプレビューで試します">▶ テスト</button><button class="tst tlive" title="ライブと同じ流れで送ります(本物のギフトと同じ処理)。Shiftを押しながらだと、コインや集計にも数えます">📡 ライブ</button><button class="rm" title="一覧から外す">🗑</button></div><div class="sprob"><span class="sl">当選確率</span><input type="range" min="0" max="100" step="0.5" value="${c.p}"><b>${c.p}%</b></div>`;
     if(g.like&&g.like!=='M'&&g.like!=='F'){const tr=document.createElement('div');tr.className='sprob';tr.innerHTML=`<span class="sl">発動いいね数</span><input type="number" min="1" max="1000000" step="1" value="${likeTh(c.th)}" style="width:130px;font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--tx)">`;
       const ti=tr.querySelector('input');ti.onchange=()=>{c.th=likeTh(ti.value);ti.value=c.th;saveCfg()};card.querySelector('.sprob').after(tr)}
     {const sm=document.createElement('div');sm.className='sprob smrow';sm.style.cssText='flex-wrap:wrap;gap:6px 10px';
@@ -1586,6 +1591,7 @@ function mkSlotCard(g,onRemove,onMode){
     cb.onchange=()=>{c.on=cb.checked;sync();saveCfg()};
     rg.oninput=()=>{c.p=Math.round(+rg.value*2)/2;out.textContent=c.p+'%';saveCfg()};
     card.querySelector('.tst').onclick=()=>onGiftT({user:USERS[Math.random()*USERS.length|0],gift:g,count:1});
+    card.querySelector('.tlive').onclick=e=>liveSend(g,e);
     card.querySelector('.rm').onclick=()=>{resetSlot(g);if(onRemove)onRemove();buildCfg()};
     sync();
     if(sndReady){   // RARなどの準備ができてから。確率・効果音は折りたたみにまとめる
@@ -2253,6 +2259,7 @@ const AVA={};function avaSet(n,u){if(n&&typeof u==='string'&&/^https:\/\//i.test
 const avaHtml=n=>{const u=AVA[String(n)];const ch=esc(Array.from(String(n||'?'))[0]||'?');return u?`<img class="gav" src="${esc(u)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;gav&quot;>${ch}</span>'">`:`<span class="gav">${ch}</span>`};
 // 実際のTikTokイベントを受ける入口: onTikTokGift({giftName, diamondCount, repeatCount, nickname})
 window.onTikTokGift=ev=>{
+  try{if(document.documentElement.classList.contains('ov')&&tk.ws&&tk.ws.readyState===1)tk.ws.send(JSON.stringify({type:'ovRecv',only:new URLSearchParams(location.hash.slice(1)).get('only')||'',name:ev.giftName||ev.name||''}))}catch(e){}   // 配信用オーバーレイが受け取ったことを、中継のログに残す
   const n=ev.giftName||ev.name,c=+(ev.diamondCount??ev.coins??0)||0;
   const img=/^https?:\/\//i.test(ev.giftImage||'')?String(ev.giftImage):'';
   const gid=(ev.giftId!=null&&ev.giftId!=='')?String(ev.giftId).slice(0,30):'';   // ギフトID(日本語名でも英語名でも同じ番号)
@@ -2336,6 +2343,8 @@ function tkStatus(kind,msg){tk.last=[kind,msg];
 function tkHandle(d){
   if(Array.isArray(d))return d.forEach(tkHandle);
   if(!d||typeof d!=='object')return;
+  if(d.type==='dev'){window.__DEV=!!d.on;document.documentElement.classList.toggle('isdev',!!d.on);return}   // 開発用のフォルダ(dev.txt がある)だけ、ライブ送信のボタンを出す
+  if(d.type==='hb'){tk.hbAt=Date.now();tk.hbSeen=true;return}   // 中継からの合図(オーバーレイの見張り用)
   if(d.type==='mcState'||d.type==='mcSrvState'||d.type==='mcSrvLog'||d.type==='mcSrvScan'||d.scope==='mc'){if(window.mcOn)window.mcOn(d);return}
   if(d.type==='steState'){window.STE_ST=d;if(window.steOn)window.steOn(d);return}
   if(d.type==='pavlokState'||d.type==='pavlokResult'){if(window.pvOn)window.pvOn(d);return}
@@ -2380,7 +2389,7 @@ function tkConnect(opt){
     tk.want=true;
     if(relayOnly)return;
     if(tk.live)tkStatus('ok','TikTokに接続しました(ギフトを待っています)');else tkWait();
-    try{tk.ws.send(JSON.stringify({type:'hello',uniqueId:tk.cfg.user.replace(/^@/,''),manual:!!(opt&&opt.manual),src:tk.cfg.src==='tikfinity'?'tikfinity':'',tfUrl:tk.cfg.tfurl||''}))}catch(e){}
+    try{tk.ws.send(JSON.stringify({type:'hello',ov:document.documentElement.classList.contains('ov'),uniqueId:tk.cfg.user.replace(/^@/,''),manual:!!(opt&&opt.manual),src:tk.cfg.src==='tikfinity'?'tikfinity':'',tfUrl:tk.cfg.tfurl||''}))}catch(e){}
     return;
   }
   tkDisconnect(true);
@@ -2389,10 +2398,10 @@ function tkConnect(opt){
   let opened=false;
   try{
     const ws=new WebSocket(url);tk.ws=ws;tk.wsUrl=url;
-    ws.onopen=()=>{opened=true;tkSendAuto();
+    ws.onopen=()=>{opened=true;tk.hbAt=Date.now();tkSendAuto();
       if(relayOnly){tkStatus('idle','中継プログラムにだけつながっています(TikTokには未接続です)');return}
       tk.live=false;tkWait();
-      try{ws.send(JSON.stringify({type:'hello',uniqueId:tk.cfg.user.replace(/^@/,''),manual:!!(opt&&opt.manual),src:tk.cfg.src==='tikfinity'?'tikfinity':'',tfUrl:tk.cfg.tfurl||''}))}catch(e){}
+      try{ws.send(JSON.stringify({type:'hello',ov:document.documentElement.classList.contains('ov'),uniqueId:tk.cfg.user.replace(/^@/,''),manual:!!(opt&&opt.manual),src:tk.cfg.src==='tikfinity'?'tikfinity':'',tfUrl:tk.cfg.tfurl||''}))}catch(e){}
       tkPushWin();tkPushTimer();tkPushMul()};
     ws.onmessage=ev=>{try{tkHandle(JSON.parse(ev.data))}catch(e){}};
     ws.onerror=()=>tkStatus('err','接続できませんでした(中継プログラムが起動していないか、ブラウザの制限の可能性があります)');
@@ -2405,11 +2414,17 @@ function tkConnect(opt){
     };
   }catch(e){tkStatus('err','接続できませんでした(ブラウザの制限の可能性があります)')}
 }
+// オーバーレイの見張り: 中継からの合図が35秒来なかったら、つなぎ直す(間が空いたあとに、ギフトが届いても出ない状態を防ぐ)。画面に戻ったときも、すぐ確かめる
+(function(){if(!document.documentElement.classList.contains('ov'))return;
+  const chk=()=>{try{if(!tk.want||!tk.ws)return;const w=tk.ws;
+    if(w.readyState===1&&tk.hbSeen&&Date.now()-(tk.hbAt||0)>35000){tk.hbAt=Date.now();try{w.close()}catch(e){}}   // 閉じると、3秒後に自動で再接続される
+    else if(w.readyState>1){tkConnect()}}catch(e){}};
+  setInterval(chk,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});})();
 $('tksrc').value=tk.cfg.src==='tikfinity'?'tikfinity':'direct';$('tkfurl').value=tk.cfg.tfurl||'ws://127.0.0.1:21213/';
 function tkSrcUi(){const tf=tk.cfg.src==='tikfinity';$('tkfrow').style.display=tf?'':'none';$('tkuser').placeholder=tf?'TikFinity経由のときは入力不要':'@を除いたユーザーID'}
 tkSrcUi();
 $('tksrc').onchange=()=>{tk.cfg.src=$('tksrc').value;saveTk();tkSrcUi();
-  if(tk.ws&&tk.ws.readyState===1){try{tk.ws.send(JSON.stringify({type:'hello',uniqueId:tk.cfg.user.replace(/^@/,''),manual:false,src:tk.cfg.src==='tikfinity'?'tikfinity':'',tfUrl:tk.cfg.tfurl||''}))}catch(e){}}};   // つないでいる最中に切りかえたら、すぐ新しい方法につなぎ直す
+  if(tk.ws&&tk.ws.readyState===1){try{tk.ws.send(JSON.stringify({type:'hello',ov:document.documentElement.classList.contains('ov'),uniqueId:tk.cfg.user.replace(/^@/,''),manual:false,src:tk.cfg.src==='tikfinity'?'tikfinity':'',tfUrl:tk.cfg.tfurl||''}))}catch(e){}}};   // つないでいる最中に切りかえたら、すぐ新しい方法につなぎ直す
 $('tkfurl').oninput=()=>{tk.cfg.tfurl=$('tkfurl').value.trim();saveTk()};
 $('tkuser').value=tk.cfg.user;$('tkurl').value=tk.cfg.url;
 $('tkuser').oninput=()=>{tk.cfg.user=$('tkuser').value.trim();saveTk()};
