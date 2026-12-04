@@ -1133,7 +1133,7 @@ wss.on('connection', (ws) => {
       if (ws._room && codeOk(String(m.code || ''))) broadcast(ws._room, { type: 'manual', name: String(m.name || '').slice(0, 40), nickname: String(m.nickname || 'あなた').slice(0, 30) });
       else send(ws, { type: 'pavlokResult', ok: false, message: ws._room ? '接続コードが違います' : '先にTikTokに接続してください' });
     }
-    else if (m.type === 'pavlokConfig') pv.setRules(m.rules);
+    else if (m.type === 'pavlokConfig') { pv.setRules(m.rules); if (m.wake != null) pv.setWake(m.wake); }
     else if (m.type === 'pavlokArm') send(ws, { type: 'pavlokResult', ...pv.arm(ws, String(m.code || ''), PV_CODE) });
     else if (m.type === 'pavlokKeys') send(ws, { type: 'pavlokResult', ...pv.setKeys(String(m.code || ''), PV_CODE, m.keys) });
     else if (m.type === 'pavlokLimits') send(ws, { type: 'pavlokResult', ...pv.setLimits(String(m.code || ''), PV_CODE, m) });
@@ -1214,7 +1214,7 @@ wss.on('connection', (ws) => {
       else if (m.type === 'mcSrvStart') { reply(mcsrv.start(m.dir, String(m.jar || ''), m.mem, m.rcon && m.rcon.write ? { write: true, port: m.rcon.port, password: m.rcon.password } : null)); }
       else mcsrv.stop().then(reply);
     }
-    else if (m.type === 'pavlokTestRule') pv.testRule({ type: String(m.kind), value: m.value, times: m.times, gapMs: m.gapMs }, m.label);
+    else if (m.type === 'pavlokTestRule') pv.testRule({ type: String(m.kind), value: m.value, times: m.times, gapMs: m.gapMs, wake: m.wake }, m.label);
     else if (m.type === 'pavlokTest') pv.send(String(m.kind), m.value, 'テスト');
   });
   ws.on('close', () => { leave(ws); if (ws._kw) setTimeout(kwSync, 50); setTimeout(() => { if (pageCount() === 0) armAutoQuit(AUTO_QUIT_SEC, 'ページが閉じられた'); }, 100); if (pv.isArmedBy(ws)) pv.disarm('ページとの接続が切れたため'); if (mc.isArmedBy(ws)) mc.disarm('ページとの接続が切れたため'); });

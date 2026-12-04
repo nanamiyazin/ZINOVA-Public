@@ -3,6 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* プリセットを切り替えて読み込み直すあいだ、画面がまっさらにならないように、同じ色の幕を出す。読み込みが終わったら、元のスクロール位置に戻して、幕を外す */
+(function(){
+  function cover(bg,fg){var d=document.getElementById('swcover');if(d)return;d=document.createElement('div');d.id='swcover';
+    d.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;font:600 15px system-ui,sans-serif;transition:opacity .25s;background:'+bg+';color:'+fg;
+    d.textContent='プリセットを切り替えています…';document.documentElement.appendChild(d)}
+  window.__swCover=function(){try{var b=getComputedStyle(document.body||document.documentElement);var o={bg:b.backgroundColor,fg:b.color,y:window.scrollY||0};sessionStorage.setItem('swCover',JSON.stringify(o));cover(o.bg,o.fg)}catch(e){}};
+  try{var f=sessionStorage.getItem('swCover');if(!f)return;sessionStorage.removeItem('swCover');var o=JSON.parse(f);cover(o.bg,o.fg);
+    var done=false,fin=function(){if(done)return;done=true;try{window.scrollTo(0,o.y||0)}catch(e){}var d=document.getElementById('swcover');if(d){d.style.opacity='0';setTimeout(function(){d.remove()},300)}};
+    window.addEventListener('load',function(){setTimeout(fin,150)});setTimeout(fin,10000)}catch(e){}
+})();
+</script>
 <script src="relay-store.js"></script>
 <script>
 /* 保存先をPCのフォルダにする: 中継プログラムから開いたページ(relay-store.js がある)だけ。設定・画像をブラウザの保存容量(約5MB)に入れず、中継の store フォルダに置く */
@@ -378,6 +390,8 @@ dialog#sndDlg{border:1px solid var(--line);border-radius:16px;background:var(--c
 .sfxrow input[type=range]{width:100px;accent-color:var(--ac)}
 .sfxrow .lsel{max-width:150px;font:inherit;font-size:12px;padding:3px 6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--tx)}
 .sfxrow button{padding:4px 9px;font-size:12px}
+iframe.pvld{background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='30'%3E%3Ctext x='80' y='20' font-size='13' text-anchor='middle' fill='%23999' font-family='sans-serif'%3E読み込み中…%3C/text%3E%3C/svg%3E") center/auto no-repeat}   /* プレビューを読み込んでいる間の表示 */
+.sfxg{border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:0 12px}.sfxg>summary{cursor:pointer;font-weight:700;font-size:14px;padding:10px 2px}.sfxg[open]>summary{border-bottom:1px solid var(--line);margin-bottom:6px}
 /* システム音声・金額別の初期音は、列の幅をそろえて、ならべる */
 @media(min-width:761px){
 #sfx .sfxrow,#sfxtier .sfxrow{display:grid;grid-template-columns:minmax(120px,1fr) 78px minmax(80px,130px) 76px minmax(110px,160px) 36px 104px 64px;gap:6px 8px;align-items:center}
@@ -864,19 +878,17 @@ dialog#slotDlg::backdrop,dialog#trgDlg::backdrop{background:#000a}
     <div id="mcrules"></div>
     <h2 style="margin-top:18px">Pavlokギフト</h2>
     <div class="sub" style="margin-bottom:4px">「＋ ギフトを追加」で選んだギフトだけが並びます。チェックしたギフトだけ反応します。刺激の種類、強さ、回数、1回ごとの間隔(秒)を、ギフトごとに決められます。強さは、制限で決めた上限を超えません。連打のギフトは、連打が終わった1回につき、決めた回数だけ送ります(回数を2回以上にすると、間隔を空けて続けて送ります)。緊急停止を押すと、残りの回は送りません。</div>
-    <div class="btns" style="margin-bottom:4px"><button id="pvgadd" class="p">＋ ギフトを追加</button><span class="sub" id="pvgmsg"></span><label class="sub" style="margin-left:auto;display:flex;align-items:center;gap:8px;font-weight:600" title="Pavlokのガチャで使う、レアリティの確率のプリセットです。選ぶと、ガチャにしているPavlokのギフトすべてに使います(スロット欄の選択と同じ設定です)">ガチャの確率プリセット <select id="pvPre"></select></label></div>
+    <div class="btns" style="margin-bottom:4px"><button id="pvgadd" class="p">＋ ギフトを追加</button><span class="sub" id="pvgmsg"></span><span style="margin-left:auto;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:flex-end"><label class="sub" style="display:flex;align-items:center;gap:8px;font-weight:600" title="電撃(zap)の直前に送る、デバイスを起こすための短いバイブの強さ(0〜100。0にすると送りません)。眠っていたデバイスが、1回目の電撃を取りこぼすのを防ぎます。すべてのPavlokギフトに共通です">バイブ <input type="number" id="pvWake" min="0" max="100" step="1" value="20" style="width:60px"></label><label class="sub" style="display:flex;align-items:center;gap:8px;font-weight:600" title="Pavlokのガチャで使う、レアリティの確率のプリセットです。選ぶと、ガチャにしているPavlokのギフトすべてに使います(スロット欄の選択と同じ設定です)">ガチャの確率プリセット <select id="pvPre"></select></label></span></div>
     <div id="pvrules"></div>
   </section>
   <section class="card">
     <h2>効果音設定</h2>
-    <div class="sub" style="margin-bottom:6px">スロット・ガチャの効果音は、ここで決めた設定がデフォルトになり、ガチャ用トリガーの設定画面から、ガチャごとに変えられます(変えていないガチャは、ここの設定が使われます)。ここでは、金額別の初期音とシステム音声を設定します。各行で、オン/オフ・音量・音声の差し替えができます。音声は「効果音ライブラリ」に保存され、各行のプルダウンから選べます(mp3/wav/oggなど)。</div>
+    <div class="sub" style="margin-bottom:6px">スロット・ガチャの効果音は、ここで決めた設定がデフォルトになり、ガチャ用トリガーの設定画面から、ガチャごとに変えられます(変えていないガチャは、ここの設定が使われます)。ここでは、システム音声を設定します。各行で、オン/オフ・音量・音声の差し替えができます。音声は「効果音ライブラリ」に保存され、各行のプルダウンから選べます(mp3/wav/oggなど)。</div>
     <h2 style="margin-top:14px">効果音ライブラリ(保存した音声)</h2>
     <div class="sub" style="margin-bottom:6px">追加した音声は、このブラウザの中に保存され、次に開いたときも残ります。他のブラウザやパソコン、OBSのブラウザには引き継がれません(その場所でもう一度追加してください)。各行の「🎵 ファイル」から選んだ音声も、ここに保存されます。</div>
     <div class="btns" style="align-items:center;margin-bottom:4px"><button id="libUp" class="p">＋ 音声を追加</button><input type="file" id="libFile" accept="audio/*" multiple hidden><span class="sub" id="libInfo"></span></div>
     <div class="sub" id="libMsg"></div>
     <div id="lib" style="max-height:260px;overflow:auto"></div>
-    <h2 style="margin-top:12px;font-size:13px">金額別の初期音(ギフトごとの設定がないとき)</h2>
-    <div id="sfxtier"></div>
     <h2 style="margin-top:18px">システム音声(スロット・ガチャ・ゴール)</h2>
     <div id="sfx"></div>
   </section>
@@ -1493,6 +1505,7 @@ function openWinTrg(wo,sv,name,done){
   clearInterval(d._mx);d._mx=setInterval(()=>{if(d.hidden)clearInterval(d._mx);else mxSt()},500);mxSt();
   q('wtX').onclick=()=>{d.hidden=true};d.hidden=false;
 }
+const SYSFX=['gpromo','gprup','gkk','gkkt','gmi'];   // 「演出」の効果音(昇格・確定演出・もういっちょ)
 const SYSK={gacha:['gwhoosh','gtick','greveal','gkk','gkkt','gmi','gpromo','gprup','gcont'],slot:['sstart','speka','stick','sstop','swin']};   // トリガーの効果音ゲージでまとめて変える、システム効果音
 function mkSlotChip(g){
   const c=slotCfg[g.n],tb=document.createElement('span');tb.className='tchip sq'+(c.mode==='gacha'?' gch':'');tb.dataset.k='s:'+g.n;
@@ -1595,9 +1608,14 @@ function mkSlotCard(g,onRemove,onMode){
         const rbw=document.createElement('div');rbw.style.cssText='display:flex;justify-content:flex-end;margin-top:8px';rbw.appendChild(rb);   // 右下に小さく置く
         sys.append(rows,rbw);
         const cp=o=>({on:o.on,vol:o.vol,buf:o.buf,fname:o.fname||'',lib:o.lib||''});
-        keys.forEach(k=>{const d=SFX.find(q=>q.k===k);if(!d)return;
+        const gb={};   // 効果音は、スロット/ガチャ/演出に分けて、それぞれ閉じられる
+        const grpOf=k=>c.mode==='gacha'?(SYSFX.includes(k)?{id:'fx',t:'演出の効果音'}:{id:'gacha',t:'ガチャの効果音'}):{id:'slot',t:'スロットの効果音'};
+        const hostOf=k=>{const gp=grpOf(k);if(!gb[gp.id]){const dd=document.createElement('details');dd.className='sfxg';let op=true;try{op=localStorage.getItem('sfxOpenT:'+gp.id)!=='0'}catch(e){}dd.open=op;
+          dd.addEventListener('toggle',()=>{try{localStorage.setItem('sfxOpenT:'+gp.id,dd.open?'1':'0')}catch(e){}});
+          const sm=document.createElement('summary');sm.textContent=gp.t;const bd=document.createElement('div');bd.className='sfxgb';dd.append(sm,bd);rows.appendChild(dd);gb[gp.id]=bd}return gb[gp.id]};
+        [...keys].sort((a,b)=>(SYSFX.includes(a)?1:0)-(SYSFX.includes(b)?1:0)).forEach(k=>{const d=SFX.find(q=>q.k===k);if(!d)return;
           const e=(GSN[g.n]&&GSN[g.n][k])||cp(sfx[k]);   // まだ変えていない音は、デフォルトの値を見せる
-          mkRow(rows,esc(d.n),e,()=>{(GSN[g.n]=GSN[g.n]||{})[k]=e;saveGsn()},()=>{const tok=window.__sndPT=(window.__sndPT||0)+1;window.__sndP=g.n;DEMO[d.k]();setTimeout(()=>{if(window.__sndPT===tok)window.__sndP=''},2500)},'初期音',true)});
+          mkRow(hostOf(k),esc(d.n),e,()=>{(GSN[g.n]=GSN[g.n]||{})[k]=e;saveGsn()},()=>{const tok=window.__sndPT=(window.__sndPT||0)+1;window.__sndP=g.n;DEMO[d.k]();setTimeout(()=>{if(window.__sndPT===tok)window.__sndP=''},2500)},'初期音',true)});
       };
       // ガチャの回し方(スクロールの時間と速さ)
       const anim=document.createElement('div');anim.className='ganim';anim.style.cssText='margin:10px 0 4px;display:none;gap:8px 14px;flex-wrap:wrap;align-items:center;font-size:13px';
@@ -2423,16 +2441,12 @@ $('tkmask').onchange=()=>{tk.cfg.mask=$('tkmask').checked;saveTk();applyMask()};
 applyMask();
 // ===== 効果音マネージャ =====
 const SFX=[
-  {k:'small',n:'ギフト 小(1〜9コイン)'},{k:'mid',n:'ギフト 中(10〜99)'},
-  {k:'big',n:'ギフト 大(100〜)'},{k:'huge',n:'ギフト 特大(1000〜)'},
   {k:'goal',n:'ゴール達成'},{k:'sstart',n:'スロット 回り始め'},{k:'speka',n:'スロット ペカる'},{k:'stick',n:'スロット 回転中'},
   {k:'sstop',n:'スロット リール停止'},{k:'swin',n:'スロット ジャックポット'},
   {k:'gwhoosh',n:'ガチャ 回り始め'},{k:'gtick',n:'ガチャ スクロール(カチッ)'},
   {k:'greveal',n:'ガチャ 排出'},
-  {k:'gkk',n:'ガチャ 確定演出'},{k:'gkkt',n:'ガチャ 「確定」の文字(落下)'},{k:'gmi',n:'ガチャ もういっちょ!!'},{k:'gpromo',n:'ガチャ 昇格(光り始め)'},{k:'gprup',n:'ガチャ 昇格(切り替わり)'},{k:'gcont',n:'ガチャ 継続(もう一度回る)'}
+  {k:'gkk',n:'演出 確定演出'},{k:'gkkt',n:'演出 「確定」の文字(落下)'},{k:'gmi',n:'演出 もういっちょ!!'},{k:'gpromo',n:'演出 昇格(光り始め)'},{k:'gprup',n:'演出 昇格(切り替わり)'},{k:'gcont',n:'ガチャ 継続(もう一度回る)'}
 ];
-const SFX_TIER=['small','mid','big','huge'];   // ギフトの金額別の初期音(それ以外はシステム音声)
-const TIERSND={small:[420,.08],mid:[520,.12],big:[660,.3],huge:[880,.5,[1175,.5]]};
 const sfx={};
 SFX.forEach(d=>sfx[d.k]={on:true,vol:100,buf:null,fname:''});
 try{const s=JSON.parse(localStorage.getItem('sfxCfg')||'null');
@@ -2468,7 +2482,7 @@ function playBuf(buf,vol){
   const src=a.createBufferSource(),g=a.createGain();
   src.buffer=buf;g.gain.value=vol/100;src.connect(g);g.connect(a.destination);sfxTrack(src);src.start();
 }
-// ギフトの音を鳴らす: そのギフトの設定 → 金額別の初期音
+// ギフトの音を鳴らす: そのギフトの設定した音だけ
 function gsnd(g,tier){if(window.__sndSkip)return;gsound(g,tier)}
 function gsound(g,tier){
   if(!st.snd)return;
@@ -2477,10 +2491,7 @@ function gsound(g,tier){
     if(!c.on)return;
     if(c.buf){playBuf(c.buf,c.vol*GSM/100);return}
   }
-  const sc=slotCfg[g.n],base=c?c.vol/100:(sc&&sc.listed?TRGVOL/100:1);   // トリガーにしたギフトは、音を選んでいなくても初期音量で鳴らす
-  const t=TIERSND[tier],m=base*GSM/100;
-  beep(t[0],t[1],tier,m);
-  if(t[2])setTimeout(()=>beep(t[2][0],t[2][1],tier+'2',m),150);
+  // ギフトごとの音を選んでいないときは、鳴らさない(金額別の初期音は、なくしました)
 }
 // 全ギフトの効果音の音量(まとめて変える)
 let GSM=100;try{const v=+localStorage.getItem('gsMaster');if(localStorage.getItem('gsMaster')!==null&&isFinite(v))GSM=Math.min(100,Math.max(0,v))}catch(e){}
@@ -2499,8 +2510,6 @@ window.playTrg=playTrg;
 const tierOf=c=>c>=1000?'huge':c>=100?'big':c>=10?'mid':'small';
 function buildGsfx(){buildCfg()}   // ギフトごとの効果音は、スロット/ガチャ設定の各ギフトの行に入っています
 const DEMO={
-  small:()=>beep(420,.08,'small'),mid:()=>beep(520,.12,'mid'),big:()=>beep(660,.3,'big'),
-  huge:()=>{beep(880,.5,'huge');setTimeout(()=>beep(1175,.5,'huge2'),150)},
   goal:()=>beep(1047,.6,'goal'),stick:()=>beep(320,.03,'stick'),sstop:()=>beep(560,.1,'sstop'),
   sstart:()=>slotStartSfx(),speka:()=>pekaSfx(),swin:()=>jackpotSfx(),gwhoosh:()=>whoosh(),
   gtick:()=>{tick(0);setTimeout(()=>tick(1),120);setTimeout(()=>tick(0),300)},
@@ -2595,11 +2604,18 @@ function mkRow(box,label,s,save,demo,defTxt,compact,zeroLbl){
 }
 // システム音声と、金額別の初期音
 function buildSfx(){
-  $('sfx').innerHTML='';$('sfxtier').innerHTML='';
+  $('sfx').innerHTML='';
+  const GR=[{id:'slot',t:'スロットの効果音',f:k=>SYSK.slot.includes(k)},{id:'gacha',t:'ガチャの効果音',f:k=>SYSK.gacha.includes(k)&&!SYSFX.includes(k)},{id:'fx',t:'演出の効果音',f:()=>true}];   // システム音声は、3つに分けて、それぞれ閉じられる
+  const body={};
+  GR.forEach(g=>{const d=document.createElement('details');d.className='sfxg';
+    let op=true;try{op=localStorage.getItem('sfxOpen:'+g.id)!=='0'}catch(e){}d.open=op;
+    d.addEventListener('toggle',()=>{try{localStorage.setItem('sfxOpen:'+g.id,d.open?'1':'0')}catch(e){}});
+    const sm=document.createElement('summary');sm.textContent=g.t;const bd=document.createElement('div');bd.className='sfxgb';d.append(sm,bd);$('sfx').appendChild(d);body[g.id]=bd});
   SFX.forEach(d=>{
-    const tier=SFX_TIER.includes(d.k);
-    mkRow(tier?$('sfxtier'):$('sfx'),esc(d.n),sfx[d.k],saveSfx,()=>DEMO[d.k](),'初期音');
+    const host=body[GR.find(g=>g.f(d.k)).id];
+    mkRow(host,esc(d.n),sfx[d.k],saveSfx,()=>DEMO[d.k](),'初期音');
   });
+  GR.forEach(g=>{const d=body[g.id].parentElement;if(!body[g.id].children.length)d.remove()});
 }
 buildSfx();
 libInit();
@@ -3627,7 +3643,7 @@ render();
             if(!started){started=true;let cj=null;try{cj=JSON.parse(d.data)}catch(x){}
               if(only==='layout'&&cj&&cj.lay)layApi=startLayout(cj.lay,hp.get('bg')||'t',k,url);
               else{try{ovApply(cj)}catch(x){}startOverlay(hp.get('bg')||'t',hp.get('pv')==='1',only)}
-              document.documentElement.style.visibility=''}}
+              document.documentElement.style.visibility='';try{if(parent!==window)setTimeout(()=>parent.postMessage({zinovaPv:1},'*'),300)}catch(e){}}}
           else{clearTimeout(t);t=setTimeout(ask,3000)}   // まだ預けられていない(ページが開かれたら届く)
         }else if(d.type==='ovUpdated'&&d.k===k&&(d.only||'')===only){if(only==='layout')ask();else{if(window.__rlT)return;let n=0,idle=0;const tryReload=()=>{let busy=false;try{busy=slotBusys.h||slotBusys.v||slotQs.h.length||slotQs.v.length}catch(x){}
             idle=busy?0:idle+1;if(idle<3&&++n<240){window.__rlT=setTimeout(tryReload,700);return}   // ガチャの最中は読み込み直さない(途中で消えないように)。終わって少し待ってから読み込み直す
@@ -3641,6 +3657,7 @@ render();
   if(hp.get('ov')){
     try{if(hp.get('z'))ovApply(JSON.parse(lzDec(hp.get('z'))));else if(hp.get('c'))ovApply(b64d(hp.get('c')))}catch(e){}
     startOverlay(hp.get('bg')||'t',hp.get('pv')==='1',hp.get('only')||'');
+    try{if(parent!==window)setTimeout(()=>parent.postMessage({zinovaPv:1},'*'),300)}catch(e){}   // 設定画面のプレビューに、映ったことを知らせる
     return;
   }
 
@@ -3949,7 +3966,10 @@ render();
   const PVX=['vidLib','imgGal','imgGalF','gachaSnd','rarItemImg','rarItemCmd','sfxCfg','visCfg','trgDefVol'];   // 設定のほかに、プレビューが保存データから直接読むもの
   const pvExtra=()=>{let r='';for(const k of PVX)try{const v=localStorage.getItem(k)||'';r+=k+':'+v.length+':'+v.slice(0,40)+v.slice(-40)+'|'}catch(e){}return r};
   let pvX0='';
+  function pvBusy(f){f.classList.add('pvld');clearTimeout(f._pvT);f._pvT=setTimeout(()=>f.classList.remove('pvld'),8000)}   // 読み込み中の表示(プレビューが映ったら外す。8秒たっても映らないときも外す)
+  window.addEventListener('message',e=>{try{if(e.data&&e.data.zinovaPv){document.querySelectorAll('iframe.pvld').forEach(f=>{if(f.contentWindow===e.source){f.classList.remove('pvld');clearTimeout(f._pvT)}})}}catch(x){}});
   function pvLoad(f,pv){   // プレビューを読み込み直す。ページをファイルで開いているとき(src)は、#のあとだけが変わっても読み込み直されないので、一度空にしてから入れる
+    pvBusy(f);
     selfSrc().then(t=>{if(t){f.srcdoc=t.replace(/<head[^>]*>/i,m=>m+'<script>location.hash='+JSON.stringify(pv.slice(pv.indexOf('#')))+'<\/script>')}
       else{f.src='about:blank';setTimeout(()=>{f.src=pv},40)}})}
   function pvRefreshChanged(){   // 設定が変わった種類のプレビューだけを、作り直す(ほかのプレビューは、そのまま)
@@ -3983,7 +4003,7 @@ render();
       const inp=document.createElement('input');inp.type='text';inp.readOnly=true;inp.value=url;inp.className='soloin';
       const cp=document.createElement('button');cp.textContent='コピー';
       cp.onclick=async()=>{const url=inp.value;try{await navigator.clipboard.writeText(url);cp.textContent='✔ コピー済み'}catch(e){inp.select();try{document.execCommand('copy');cp.textContent='✔ コピー済み'}catch(e2){}}setTimeout(()=>cp.textContent='コピー',1500)};
-      const f=document.createElement('iframe');f.title=n;f.style.height=h+'px';if(k==='win'){f.style.width='172px';f.style.boxSizing='border-box';f.style.height='169px'}const pvUrl=genLink(true,k);selfSrc().then(t=>{if(t){f.srcdoc=t.replace(/<head[^>]*>/i,m=>m+'<script>location.hash='+JSON.stringify(pvUrl.slice(pvUrl.indexOf('#')))+'<\/script>')}else f.src=pvUrl});PVF[k]={f,inp,sig:pvSig(k)};   // ページ自身のHTMLを直接流し込む(公開ページで、同じURLの読み込みが止められても映るように)
+      const f=document.createElement('iframe');f.title=n;pvBusy(f);f.style.height=h+'px';if(k==='win'){f.style.width='172px';f.style.boxSizing='border-box';f.style.height='169px'}const pvUrl=genLink(true,k);selfSrc().then(t=>{if(t){f.srcdoc=t.replace(/<head[^>]*>/i,m=>m+'<script>location.hash='+JSON.stringify(pvUrl.slice(pvUrl.indexOf('#')))+'<\/script>')}else f.src=pvUrl});PVF[k]={f,inp,sig:pvSig(k)};   // ページ自身のHTMLを直接流し込む(公開ページで、同じURLの読み込みが止められても映るように)
       const ao=document.createElement('button');ao.textContent='▶ 見本を流す';ao.onclick=()=>{try{f.contentWindow.postMessage({gl:'demo'},'*')}catch(e){}};
       row.append(inp,cp);if(k!=='table'&&k!=='win'&&k!=='timer'&&k!=='mx'&&k!=='ptable'&&!k.startsWith('cnt-'))row.append(ao);
       t.append(l,row);
@@ -4279,6 +4299,8 @@ render();
   const PV={max:LIM.max,info:null,rules:{},ws:null};
   try{const r=JSON.parse(localStorage.getItem('pvRules')||'null');if(r&&typeof r==='object'){PV.rules=r;for(const k in r){const q=r[k];if(!q||q.listed===false||(q.listed===undefined&&!q.on))delete r[k]}}}catch(e){}   // 一覧から外れた古い設定は捨てる
   const clampN=(v,a,b,d)=>{v=+v;return isFinite(v)?Math.min(b,Math.max(a,v)):d};
+  let WAKE=20;try{const t=localStorage.getItem('pvWake');if(t!==null)WAKE=Math.round(clampN(t,0,100,20))}catch(e){}   // 電撃の前に送る、デバイスを起こすバイブの強さ(全ギフト共通)
+  {const w=$('pvWake');if(w){w.value=WAKE;w.onchange=()=>{WAKE=Math.round(clampN(w.value,0,100,20));w.value=WAKE;try{localStorage.setItem('pvWake',String(WAKE))}catch(e){}later()}}}
   const ruleOf=n=>{const r=PV.rules[n]||(PV.rules[n]={on:false,listed:false,type:'zap',value:10});
     if(!r._sv)Object.defineProperty(r,'_sv',{value:()=>save(),enumerable:false,configurable:true,writable:true});   // 保存されない目印(ガチャ番号の部品が、Pavlokの設定を保存できるように)
     if(r.listed===undefined)r.listed=!!r.on;   // 以前の保存を引き継ぐ(オンだったギフトは一覧に残す)
@@ -4295,7 +4317,7 @@ render();
     const rules=[];
     activeGifts().forEach(g=>{const r=PV.rules[g.n];if(r&&r.on&&ruleOf(g.n).listed)rules.push(   // 画面の一覧に出ているギフトだけ送る(ギフト管理でオフにした古い設定が、見えないまま残って反応しないように)
       {names:names(g),label:g.n,type:r.type,value:Math.min(PV.max,Math.max(1,r.value|0)),times:r.times,gapMs:Math.round(r.gap*1000)})});
-    if(live())try{tk.ws.send(JSON.stringify({type:'pavlokConfig',rules}))}catch(e){}
+    if(live())try{tk.ws.send(JSON.stringify({type:'pavlokConfig',rules,wake:WAKE}))}catch(e){}
   }
   const later=()=>{clearTimeout(tm);tm=setTimeout(sendCfg,300)};
   function status(){
@@ -4338,11 +4360,11 @@ render();
       row.querySelector('.rm').onclick=()=>{delete PV.rules[g.n];delete gs['trg:p:'+g.n];try{saveGs()}catch(e){}save();build();later()};   // 外したら、強さや回数などの設定も覚えずに初期化する
       const r2=document.createElement('div');r2.className='pvrow2';
       r2.innerHTML=`<label>回数 <input type="number" min="1" max="99" step="1" value="${r.times}"> 回</label><label>1回ごとの間隔 <input type="number" min="0" max="60" step="0.1" value="${r.gap}"> 秒</label><button type="button" class="pvt" title="このギフトの設定どおりに、中継経由で送ります">▶ テスト</button><span>${r.times>1?'':'(回数を2回以上にすると、間隔を空けて続けて送ります)'}</span>`;
-      const [tm,gp]=r2.querySelectorAll('input'),hint=r2.querySelector('span');
+      const [tm,gp]=r2.querySelectorAll('input'),hint=r2.querySelector('span:last-of-type');
       tm.onchange=()=>{r.times=Math.round(clampN(tm.value,1,99,1));tm.value=r.times;hint.textContent=r.times>1?'':'(回数を2回以上にすると、間隔を空けて続けて送ります)';save();later()};
       gp.onchange=()=>{r.gap=Math.round(clampN(gp.value,0,60,0)*10)/10;gp.value=r.gap;save();later()};
       const tb=r2.querySelector('.pvt');
-      tb.onclick=()=>r.type==='zap'?directBurst({type:r.type,value:r.value,times:r.times,gap:r.gap},g.n):twoStep(tb,r.type,()=>msg({type:'pavlokTestRule',label:g.n,kind:r.type,value:Math.min(PV.max,r.value),times:r.times,gapMs:Math.round(r.gap*1000)}));
+      tb.onclick=()=>r.type==='zap'?directBurst({type:r.type,value:r.value,times:r.times,gap:r.gap,wake:WAKE},g.n):twoStep(tb,r.type,()=>msg({type:'pavlokTestRule',label:g.n,kind:r.type,value:Math.min(PV.max,r.value),times:r.times,gapMs:Math.round(r.gap*1000),wake:WAKE}));
       if(window.mcGnCtl){const gl=document.createElement('span');gl.style.cssText='display:inline-flex;align-items:center;gap:6px;margin-left:auto';gl.append('ガチャ ',window.mcGnCtl(r,()=>build(),(()=>{const v=($('pvPre')||{}).dataset.eff;return v==null||v===''?null:+v})()));r2.append(gl)}   // ガチャの景品に入れる(番号とレアリティ)
       const sd=document.createElement('div');sd.style.margin='4px 0';   // 効果音(ギフトが届いたときに鳴らす)
       {const key='trg:p:'+g.n,s=gs[key]||(gs[key]={on:true,vol:TRGVOL,buf:null,fname:'',lib:''});
@@ -4462,7 +4484,7 @@ render();
     const wait=LIM.cd*1000-(Date.now()-lastDirect);
     if(!opt.skipCd&&LIM.cd>0&&wait>0){note(`✖ 間隔制限中のため送りません(あと${Math.ceil(wait/1000)}秒)`);return false}
     const v=kind==='zap'?Math.min(LIM.max,value):value;
-    lastDirect=Date.now();
+    if(!opt.wake)lastDirect=Date.now();
     let any=false;
     await Promise.all(targets.map(async k=>{
       const nm=targets.length>1?`${k.name||'名前なし'}: `:'';
@@ -4484,6 +4506,8 @@ render();
   // ギフトごとの設定のテスト(zapはこのページから直接送る。回数と間隔は設定どおり)
   async function directBurst(r,label){
     const gen=++directGen;
+    if(r.type==='zap'&&r.wake>0&&!(LIM.cd>0&&LIM.cd*1000-(Date.now()-lastDirect)>0)){   // 電撃の前に、短いバイブでデバイスを起こす
+      const w=await direct('vibe',r.wake,{skipCd:true,wake:true});if(gen!==directGen)return;if(w!==false)await new Promise(f=>setTimeout(f,600))}
     for(let i=0;i<r.times;i++){
       if(gen!==directGen){note('🛑 止めました(残りは送りません)');return}
       const ok=await direct(r.type,Math.min(PV.max,r.value),{skipCd:i>0});
@@ -5197,13 +5221,13 @@ render();
   function addFolder(nm){if(MC.fold.includes(nm))return nm;if(MC.fold.length>=20){note('フォルダは20個までです');return null}MC.fold.push(nm);return nm}
   function fMenuOpen(k,anchor){   // トリガーのフォルダを選ぶ小さな画面(k は1つ、または複数のキー)
     fMenuClose();
-    const ks=Array.isArray(k)?k:[k];
+    const ks=Array.isArray(k)?k:[k],bulk=Array.isArray(k),done=()=>{if(bulk)SELS.clear()};   // まとめて入れた後は、選びを外す
     const m=document.createElement('div');m.className='fmenu';fMenu=m;
     const cur=ks.length===1?foldOf(ks[0]):'\u0000';
     const item=(label,on,fn)=>{const b=document.createElement('button');b.type='button';b.innerHTML=(label.startsWith('📂')?'':FICO+' ')+esc(label.replace(/^📂 /,''));if(on)b.classList.add('on');b.onclick=e=>{e.stopPropagation();fn();fMenuClose()};m.appendChild(b)};
-    item('📂 フォルダから外す',!cur,()=>{ks.forEach(x=>{delete MC.fmap[x]});save();buildRules()});
-    MC.fold.forEach(f=>item(f,cur===f,()=>{ks.forEach(x=>{MC.fmap[x]=f});save();buildRules()}));
-    const nb=document.createElement('button');nb.type='button';nb.textContent='＋ 新しいフォルダに入れる';nb.onclick=e=>{e.stopPropagation();nb.remove();fNewInput(m,v=>{const f=addFolder(v);if(!f)return;ks.forEach(x=>{MC.fmap[x]=f});save();fMenuClose();buildRules()})};m.appendChild(nb);
+    item('📂 フォルダから外す',!cur,()=>{ks.forEach(x=>{delete MC.fmap[x]});done();save();buildRules()});
+    MC.fold.forEach(f=>item(f,cur===f,()=>{ks.forEach(x=>{MC.fmap[x]=f});done();save();buildRules()}));
+    const nb=document.createElement('button');nb.type='button';nb.textContent='＋ 新しいフォルダに入れる';nb.onclick=e=>{e.stopPropagation();nb.remove();fNewInput(m,v=>{const f=addFolder(v);if(!f)return;ks.forEach(x=>{MC.fmap[x]=f});done();save();fMenuClose();buildRules()})};m.appendChild(nb);
     document.body.appendChild(m);
     const r=anchor.getBoundingClientRect();m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,r.left+scrollX))+'px';m.style.top=(r.bottom+scrollY+4)+'px';
     setTimeout(()=>document.addEventListener('mousedown',fMenuOut,true),0);
@@ -5810,7 +5834,7 @@ render();
     tabs.hidden=kinds.length<2;
     const tb=(g,ico,name)=>{const n=g==='*'?st.list.length:st.list.filter(x=>gameOf(x)===g).length;const b=document.createElement('button');b.type='button';b.textContent=ico;b.title=name+'('+n+')';b.setAttribute('aria-label',name+' '+n+'件');b.className=(tpGame===g?'on':'')+(g==='gta'?' gv':'');b.onclick=()=>{tpGame=g;try{localStorage.setItem('tpGame',g)}catch(e){}fill()};tabs.appendChild(b)};
     tb('*','☰','すべて');kinds.forEach(([g,i,l])=>tb(g,i,l));
-    st.list.filter(x=>tpGame==='*'||gameOf(x)===tpGame).forEach(x=>{const b=document.createElement('button');b.type='button';const tg=x.data&&x.data.trgGame;b.textContent=(tg==='gta'?'🚗 ':tg==='mobile'?'📱 ':'⛏ ')+x.name;b.title=tg==='gta'?'GTA用のプリセット':tg==='mobile'?'STEモバイルコントローラー用のプリセット':'Minecraft用のプリセット';b.className=x.id===st.cur?'on':'';b.onclick=()=>pick(x.id);
+    st.list.filter(x=>tpGame==='*'||gameOf(x)===tpGame).forEach(x=>{const b=document.createElement('button');b.type='button';const tg=x.data&&x.data.trgGame;b.textContent=(tg==='gta'?'𝗩 ':tg==='mobile'?'📱 ':'⛏ ')+x.name;b.title=tg==='gta'?'GTA用のプリセット':tg==='mobile'?'STEモバイルコントローラー用のプリセット':'Minecraft用のプリセット';b.className=x.id===st.cur?'on':'';b.onclick=()=>pick(x.id);
     b.draggable=true;b.style.cursor='grab';b.addEventListener('dragstart',e=>{window.__tpDrag=x.id;try{e.dataTransfer.setData('text/plain','ztp:'+x.id);e.dataTransfer.effectAllowed='move'}catch(er){}});b.addEventListener('dragend',()=>{window.__tpDrag=null});
     b.addEventListener('dragover',e=>{if(!window.__tpDrag||window.__tpDrag===x.id)return;e.preventDefault();const r=b.getBoundingClientRect(),l=e.clientX<r.left+r.width/2;b.classList.toggle('dl',l);b.classList.toggle('dr',!l)});
     b.addEventListener('dragleave',()=>b.classList.remove('dl','dr'));
@@ -5829,7 +5853,8 @@ render();
       const g=id=>(document.getElementById(id)||{}).textContent||'';
       sessionStorage.setItem('resumeConn',JSON.stringify({c:g('tkst').startsWith('🟢'),p:g('pvst').startsWith('🟢'),m:g('mcst').includes('連携: 有効')}));
     }catch(e){}
-    location.reload();
+    try{if(window.__swCover)window.__swCover()}catch(e){}   // 読み込み直すあいだ、画面がまっさらにならないように、幕を出す
+    setTimeout(()=>location.reload(),30);
   }
   function pick(id){const t=st.list.find(x=>x.id===id);if(!t||t.id===st.cur)return;syncCur();apply(t)}
   const nextName=()=>{let n=st.list.length+1;while(st.list.some(x=>x.name==='プリセット'+n))n++;return 'プリセット'+n};
@@ -5847,7 +5872,7 @@ render();
   $('tpNew').onclick=()=>{
     let gr=$('tpGameRow');if(gr){gr.remove();return}
     gr=document.createElement('div');gr.id='tpGameRow';gr.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding:10px;border-radius:10px;background:var(--bg);border:1px solid var(--line)';
-    gr.innerHTML='<span style="font-weight:700;font-size:14px">どの種類のプリセットを作りますか?</span><button type="button" class="p" data-g="mc">⛏ Minecraft</button><button type="button" class="p" data-g="gta">🚗 GTA</button><button type="button" class="p" data-g="mobile">📱 STEモバイルコントローラー</button><button type="button" data-g="">やめる</button>';
+    gr.innerHTML='<span style="font-weight:700;font-size:14px">どの種類のプリセットを作りますか?</span><button type="button" class="p" data-g="mc">⛏ Minecraft</button><button type="button" class="p" data-g="gta">𝗩 GTA</button><button type="button" class="p" data-g="mobile">📱 STEモバイルコントローラー</button><button type="button" data-g="">やめる</button>';
     gr.querySelectorAll('button').forEach(b=>b.onclick=()=>{const g=b.dataset.g;gr.remove();if(g)mkNew(g)});
     bar.appendChild(gr)};
   // コピーして作成: 今の設定をそのままコピーする(読み込み直しは要らない)

@@ -25,6 +25,8 @@ export function createPavlok(opt = {}) {
     url: 'https://api.pavlok.com/api/v5/stimulus/send',
     max: 30,            // zap の強さの上限(1〜100)
     cooldownMs: 15000,  // 刺激と刺激の最短間隔
+    wakeVibe: 20,       // zap の直前に送る「起こす」バイブの強さ(1〜100。0で送らない)。デバイスが眠っていて、1回目の zap を取りこぼすのを防ぐ
+    wakeMs: 600,        // 「起こす」バイブのあと、zap を送るまでの待ち(ミリ秒)
     armMs: 2 * 3600e3,  // 「有効」にしてから自動で解除されるまでの時間
     fetch: globalThis.fetch,
     now: () => Date.now(),
@@ -73,7 +75,7 @@ export function createPavlok(opt = {}) {
         if (!r || !TYPES.includes(r.type)) continue;
         const names = (Array.isArray(r.names) ? r.names : []).map((n) => norm(n)).filter(Boolean);
         if (!names.length) continue;
-        out.push({ names, label: String(r.label ?? '').slice(0, 40), type: r.type, value: clampInt(r.value, 1, 100), times: clampInt(r.times || 1, 1, 99), gapMs: clampInt(r.gapMs, 0, 60000) });
+        out.push({ names, label: String(r.label ?? '').slice(0, 40), type: r.type, value: clampInt(r.value, 1, 100), times: clampInt(r.times || 1, 1, 99), gapMs: clampInt(r.gapMs, 0, 60000), wake: r.wake == null ? undefined : clampInt(r.wake, 0, 100) });
       }
     }
     st.rules = out;
@@ -127,6 +129,7 @@ export function createPavlok(opt = {}) {
     o.onChange();
     return { ok: true, message: `APIキーを中継プログラムに渡しました(${keys.length}件、オン ${keys.filter((k) => k.on).length}件)${skipped.length ? ` / キー未入力のため除外: ${skipped.join('、')}` : ''}` };
   }
+  function setWake(w) { o.wakeVibe = clampInt(w, 0, 100); }   // 電撃の前に送る、デバイスを起こすバイブの強さ(0で送らない)
   function clearKey() {
     keys.length = 0;
     disarm('キーを消したため');
@@ -193,8 +196,8 @@ export function createPavlok(opt = {}) {
     const wait = o.cooldownMs - (now - st.last);
     if (!opt.skipCooldown && o.cooldownMs > 0 && wait > 0) return res(false, `間隔制限中のため送りません(あと${Math.ceil(wait / 1000)}秒)`);
     const v = kind === 'zap' ? clampInt(value, 1, o.max) : clampInt(value, 1, 100);
-    st.last = now;
-    if (kind === 'zap') st.count++;
+    if (!opt.wake) st.last = now;
+    if (kind === 'zap' && !opt.wake) st.count++;
     const outs = await Promise.all(targets.map((k) => post(k, kind, v, why)));
     const okN = outs.filter((x) => x.ok).length;
     if (!okN && kind === 'zap') st.count--;
@@ -206,6 +209,12 @@ export function createPavlok(opt = {}) {
   // ルールどおりに送る(回数と、1回ごとの間隔はギフトごとの設定)
   async function burst(rule, who) {
     const gen = st.gen;
+    const wv = rule.wake == null ? o.wakeVibe : rule.wake;
+    if (rule.type === 'zap' && wv > 0 && st.armedBy && !(o.cooldownMs > 0 && o.cooldownMs - (o.now() - st.last) > 0)) {   // zap の前に、短いバイブでデバイスを起こす(間隔制限で zap が送られないときは、送らない)
+      const w = await send('vibe', clampInt(wv, 1, 100), `${who} の前に、デバイスを起こす`, { skipCooldown: true, wake: true });
+      if (gen !== st.gen || !st.armedBy) return;
+      if (w.ok) await sleep(clampInt(o.wakeMs, 0, 5000));
+    }
     for (let i = 0; i < rule.times; i++) {
       if (gen !== st.gen || !st.armedBy) return;   // 緊急停止・無効化されたら、残りは送らない
       const r = await send(rule.type, rule.value, rule.times > 1 ? `${who} ${i + 1}/${rule.times}` : who, { skipCooldown: i > 0 });
@@ -225,9 +234,9 @@ export function createPavlok(opt = {}) {
   // ギフトごとの設定のテスト(そのギフトが届いたときと同じ送り方)
   async function testRule(r, label = '') {
     if (!r || !TYPES.includes(r.type)) return res(false, '刺激の種類が正しくありません');
-    const rule = { type: r.type, value: clampInt(r.value, 1, 100), times: clampInt(r.times || 1, 1, 99), gapMs: clampInt(r.gapMs, 0, 60000) };
+    const rule = { type: r.type, value: clampInt(r.value, 1, 100), times: clampInt(r.times || 1, 1, 99), gapMs: clampInt(r.gapMs, 0, 60000), wake: r.wake == null ? undefined : clampInt(r.wake, 0, 100) };
     await burst(rule, `テスト${label ? ' ' + String(label).slice(0, 40) : ''}`);
   }
 
-  return { state, setRules, arm, disarm, send, onGift, setKeys, setLimits, clearKey, testRule, isArmedBy: (w) => st.armedBy === w };
+  return { state, setRules, setWake, arm, disarm, send, onGift, setKeys, setLimits, clearKey, testRule, isArmedBy: (w) => st.armedBy === w };
 }
