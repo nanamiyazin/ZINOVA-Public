@@ -227,7 +227,16 @@ function onLikeEv(room, data) {   // いいね: 押した人ごとの数をペ�
   const n = Math.floor(Number(data?.likeCount ?? data?.likes ?? data?.count ?? data?.like_count ?? 0));
   if (!room._likeLog || room._likeLog < 3) { room._likeLog = (room._likeLog || 0) + 1; try { log(`[@${room.id}] いいね受信(${room._likeLog}件目): ${JSON.stringify(data).slice(0, 300)} → ${n}`); } catch {} }   // 最初の3件だけ、届いた形をログに出す(表示されないとき、原因を調べるため)
   if (!(n > 0)) return;
-  broadcast(room, { type: 'like', uniqueId: String(data.uniqueId ?? ''), nickname: String(data.nickname ?? data.uniqueId ?? '?'), avatar: avatarOf(data), likeCount: Math.min(n, 1000) });
+  // いいねの数は、中継がまとめて数える(ページごとに数えると、ページを開いた時刻でずれて、いいねガチャが画面ごとに発動したりしなかったりする)
+  const nick = String(data.nickname ?? data.uniqueId ?? '?'), add = Math.min(n, 1000);
+  room.likes ||= new Map(); room.likeTotal ||= 0;
+  const uNow = (room.likes.get(nick) || 0) + add;
+  room.likes.set(nick, uNow); room.likeTotal += add;
+  broadcast(room, { type: 'like', uniqueId: String(data.uniqueId ?? ''), nickname: nick, avatar: avatarOf(data), likeCount: add, uLikes: uNow, tLikes: room.likeTotal });
+}
+function likeState(room) {   // あとからつないだページ(OBSの読み込み直しなど)に、いまの数を渡す
+  const top = [...(room.likes || new Map()).entries()].sort((a, b) => b[1] - a[1]).slice(0, 100);
+  return { type: 'likeState', likes: Object.fromEntries(top), total: room.likeTotal || 0 };
 }
 function onFollowEv(room, data) {   // 新規フォロワー: ステータスバーの人数を増やす
   broadcast(room, { type: 'follow', uniqueId: String(data?.uniqueId ?? ''), nickname: String(data?.nickname ?? data?.uniqueId ?? '?'), avatar: avatarOf(data) });
@@ -236,7 +245,17 @@ function onFollowEv(room, data) {   // 新規フォロワー: ステータスバ
 // TikFinity(デスクトップアプリ)経由: TikFinityが持っている WebSocket(既定 ws://127.0.0.1:21213/)に、こちらからつないで、届くイベントを受け取る。
 // 形式は {event, data}。data は TikTok-Live-Connector と同じ形(giftName・diamondCount・repeatCount・nickname・uniqueId など)
 function startTikfinity(room) {
-  const url = room.tfUrl || 'ws://127.0.0.1:21213/';
+  // 同じPC内のURL(127.0.0.1 / localhost / ::1)のときは、PCによって「どの書き方でつながるか」が違うので、順番に試す
+  const base = room.tfUrl || 'ws://127.0.0.1:21213/';
+  let cands = [base];
+  try {
+    const u = new URL(base);
+    if (['127.0.0.1', 'localhost', '[::1]'].includes(u.hostname)) {
+      cands = ['127.0.0.1', '[::1]', 'localhost'].map((h) => { const x = new URL(base); x.hostname = h; return x.toString(); });
+    }
+  } catch {}
+  const idx = (room.tfTry || 0) % cands.length;
+  const url = cands[idx];
   setStatus(room, 'connecting', `TikFinityに接続中…(${url})`);
   let ws;
   try { ws = new WsClient(url); } catch (e) {
@@ -251,6 +270,8 @@ function startTikfinity(room) {
     if (room.conn !== adapter) return;
     opened = true;
     room.tries = 0;
+    room.tfFail = 0;
+    log(`[@${room.id}] TikFinityにつながりました(${url})`);
     setStatus(room, 'connected', 'TikFinityに接続しました(TikTokの配信につながっているかは、TikFinityの画面で確認してください)');
   });
   const tfMsgs = new Set(), tfStreak = new Map();
@@ -319,7 +340,17 @@ function startTikfinity(room) {
     if (room.conn !== adapter) return;
     const sec = Math.round((Date.now() - t0) / 1000);
     log(`[@${room.id}] TikFinityとの接続が切れました(${sec}秒)`);
-    setStatus(room, 'error', opened ? 'TikFinityとの接続が切れました' : 'TikFinityにつながりません(TikFinityのデスクトップアプリが起動しているか、URLとポート番号が合っているか確認してください)');
+    if (!opened && cands.length > 1) {
+      room.tfFail = (room.tfFail || 0) + 1;
+      room.tfTry = idx + 1;   // 次は、別の書き方で試す
+      if (room.tfFail < cands.length) {   // 1周するまでは、すぐ次を試す
+        clearTimeout(room.retry);
+        room.retry = setTimeout(() => { if (room.conn === adapter) startTikfinity(room); }, 300);
+        return;
+      }
+      room.tfFail = 0;
+    }
+    setStatus(room, 'error', opened ? 'TikFinityとの接続が切れました' : `TikFinityにつながりません(${cands.join(' / ')} を試しました。TikFinityのデスクトップアプリが起動しているか、ページの「TikFinityのURL」のポート番号が、TikFinityの設定と合っているか確認してください)`);
     scheduleRetry(room);
   });
 }
@@ -979,6 +1010,7 @@ wss.on('connection', (ws) => {
     log(`  ページがつながりました(${room.src === 'tikfinity' ? 'TikFinity経由' : '直接'} / このルームのページ: ${room.clients.size}台)`);
     if (room.status) send(ws, room.status);
     if (room.gifts.length) send(ws, { type: 'giftList', gifts: room.gifts });
+    if (room.likeTotal) send(ws, likeState(room));
   };
   ws._rejoin = (id, src, tf) => join(id, false, src, tf);
   if (CLI_ID) join(CLI_ID);

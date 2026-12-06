@@ -248,7 +248,11 @@ dialog#sndDlg{border:1px solid var(--line);border-radius:16px;background:var(--c
 .tpv.tpick{display:inline-flex;align-items:center;justify-content:center;border-radius:10px;overflow:hidden;color:var(--sub);width:52px;height:52px;min-width:52px;flex:0 0 52px;cursor:pointer;font-size:22px;border:1px solid var(--line);background:var(--bg)}.tpv.tpick.empty{border-style:dashed;opacity:.75}.tpv.tpick:hover{border-color:var(--ac);opacity:1}.tpv.tpick img{max-width:48px;max-height:48px;object-fit:contain}
 .tchip .tim{width:28px;height:28px;object-fit:contain;vertical-align:middle;border-radius:6px}.timg{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.timg .sl{font-weight:700}.timg .tpv{display:inline-flex;align-items:center;justify-content:center;min-width:56px;height:56px;border:1px dashed var(--line);border-radius:10px;color:var(--sub);font-size:14px;overflow:hidden}.timg .tpv img{max-width:56px;max-height:56px;object-fit:contain}
 #mcrules .tchip .sub:empty{display:none}#mcrules .tchip .cgw:empty{display:none}#mcrules .tchip .tv{text-align:left}
-.tchip .cgw{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex:0 0 150px;width:150px;margin-right:36px}.tchip .cgw .gnb{width:68px;padding:5px 4px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tchip .cgw .rsel{width:70px}.gnpop{position:fixed;z-index:9999;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:10px 14px;box-shadow:0 8px 28px rgba(0,0,0,.25);font-size:16px;min-width:200px;max-height:60vh;overflow:auto}.gnpop .gnt{font-weight:700;margin-bottom:6px}.gnpop .gnck{display:flex;flex-direction:column;gap:6px}.gnpop label{display:flex;align-items:center;justify-content:flex-start;gap:8px;cursor:pointer;margin:0;width:100%}.gnpop input[type=checkbox],.gnck input[type=checkbox]{width:20px;height:20px;margin:0;flex:0 0 20px}.gnck label{justify-content:flex-start}.gnck{display:inline-flex;gap:12px;flex-wrap:wrap;align-items:center}.gnck label{display:inline-flex;align-items:center;gap:4px;cursor:pointer}.gnw{display:inline-flex;align-items:center;gap:8px;font-weight:700}.gnw .gnb{min-width:64px;padding:8px 12px;font-size:16px}.rsel{border-radius:8px;border:1px solid var(--line);font:inherit;font-size:15px;padding:5px 4px}.tchip .cgw input{width:62px;font:inherit;font-size:16px;padding:5px 6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--tx)}.tchip .cgw select{width:66px;font:inherit;font-size:15px;padding:5px 4px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--tx)}#cfg:empty{display:none}
+.tchip .cgw{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex:0 0 150px;width:150px;margin-right:36px}.tchip .cgw .gnb{width:68px;padding:5px 4px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tchip .cgw .rsel{width:70px}.gnpop{position:fixed;z-index:9999;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:10px 14px;box-shadow:0 8px 28px rgba(0,0,0,.25);font-size:16px;min-width:200px;max-height:60vh;overflow:auto}.gnpop .gnt{font-weight:700;margin-bottom:6px}.gnpop .gnck{display:flex;flex-direction:column;gap:6px}.gnpop label{display:flex;align-items:center;justify-content:flex-start;gap:8px;cursor:pointer;margin:0;width:100%}.gnpop input[type=checkbox],.gnck input[type=checkbox]{width:20px;height:20px;margin:0;flex:0 0 20px}.gnck label{justify-content:flex-start}.gnck{display:inline-flex;gap:12px;flex-wrap:wrap;align-items:center}.gnck label{display:inline-flex;align-items:center;gap:4px;cursor:pointer}.gnw{display:inline-flex;align-items:center;gap:8px;font-weight:700}.gnw .gnb{min-width:64px;padding:8px 12px;font-size:16px}
+/* ガチャ番号とレアリティの部品は、小さく、同じ大きさにそろえる(一覧・変更画面とも) */
+.tchip .cgw .gnb,.tchip .cgw .rsel,#trgBody .mcrow .gnw .gnb,#trgBody .mcrow .rsel,.gnw .gnb{box-sizing:border-box;height:30px;min-height:0;min-width:56px;width:56px;margin:0;padding:0 6px!important;font:inherit;font-size:13px!important;font-weight:700;line-height:1;border-radius:8px;text-align:center;text-align-last:center;display:inline-flex;align-items:center;justify-content:center}
+.tchip .cgw .rsel,#trgBody .mcrow .rsel{display:inline-block;-webkit-appearance:none;appearance:none;padding:0 4px!important}
+.tchip .cgw{gap:6px}.rsel{border-radius:8px;border:1px solid var(--line);font:inherit;font-size:15px;padding:5px 4px}.tchip .cgw input{width:62px;font:inherit;font-size:16px;padding:5px 6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--tx)}.tchip .cgw select{width:66px;font:inherit;font-size:15px;padding:5px 4px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--tx)}#cfg:empty{display:none}
 .tchip.sq:not([data-k^="s:"]){background:color-mix(in srgb,var(--bg) 35%,var(--card,#fff))}   /* ガチャ以外のトリガーは背景を薄くして、ガチャを見分けやすくする */
 .tchip.sq,.tchip.sq:hover{border-radius:0!important;border:0;border-left:10px solid var(--c,var(--ac))}.tchip.sq .tm,.tchip.sq .tx{border-radius:0}
 .ichip{display:inline-flex;align-items:center;gap:4px;padding:3px 6px;border:1px solid var(--line);border-radius:8px;font-size:12px;color:var(--tx);background:var(--bg)}
@@ -388,6 +392,18 @@ dialog#sndDlg{border:1px solid var(--line);border-radius:16px;background:var(--c
 .sfxrow .nm{flex:1 1 170px;line-height:1.35}
 .sfxrow .fn{font-size:11px}
 .sfxrow input[type=range]{width:100px;accent-color:var(--ac)}
+.sfxrow.cmp .pv,.sfxrow.cmp .gal,.sfxrow.cmp .repsel{box-sizing:border-box;height:38px;min-height:38px;padding:0 14px;font:inherit;font-size:13px;font-weight:600;line-height:1;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}.sfxrow.cmp{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.sfxrow.cmp .sfon{flex:0 0 auto;font-size:13px;font-weight:700;white-space:nowrap}
+.sfxrow.cmp .vol{flex:1 1 130px;min-width:100px;width:auto}
+.sfxrow.cmp .vlw{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;font-size:13px}
+.sfxrow.cmp .vn,.sfxrow.cmp .lsel,.sfxrow.cmp .pv,.sfxrow.cmp .gal,.sfxrow.cmp .repsel{box-sizing:border-box;height:36px;min-height:36px;margin:0;font:inherit;font-size:13px;line-height:1;border-radius:10px;border:1px solid var(--line);background-color:var(--card);color:var(--tx)}
+.sfxrow.cmp .vn{display:inline-block;width:58px;padding:0 8px 2px!important;text-align:center;font-weight:600;line-height:normal}   /* 数字が下に寄って見えるので、少し上げる */
+.sfxrow.cmp .lsel{flex:1 1 150px;min-width:110px;max-width:none;display:inline-flex;align-items:center;padding:0 12px;font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;opacity:.85}
+.sfxrow.cmp .pv,.sfxrow.cmp .gal{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;font-weight:600;white-space:nowrap;cursor:pointer;padding:0 14px!important}
+.sfxrow.cmp .pv{width:40px;padding:0!important}
+.sfxrow.cmp .repsel{flex:0 0 auto;display:inline-block;width:auto;min-width:0;padding:0 30px 0 12px!important;font-weight:600;cursor:pointer;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center}
+.sfxrow.cmp .fn{flex:1 0 100%}   /* Windowsの日本語フォントは文字が下に寄るので、少し上げる */
+.sfxrow .repsel{font:inherit;font-size:13px;font-weight:600;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background-color:var(--card);color:var(--tx);cursor:pointer;width:auto;min-width:150px;flex:none}
 .sfxrow .lsel{max-width:150px;font:inherit;font-size:12px;padding:3px 6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--tx)}
 .sfxrow button{padding:4px 9px;font-size:12px}
 iframe.pvld{background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='30'%3E%3Ctext x='80' y='20' font-size='13' text-anchor='middle' fill='%23999' font-family='sans-serif'%3E読み込み中…%3C/text%3E%3C/svg%3E") center/auto no-repeat}   /* プレビューを読み込んでいる間の表示 */
@@ -494,7 +510,6 @@ html.ov .ovrank{background:transparent!important;box-shadow:none!important;borde
 html.ov .lkrow{display:flex;align-items:center;gap:12px;padding:9px 12px;margin:0 0 8px;border-radius:15px;border:2px solid #3a3a3a;background:rgba(24,24,24,.72);color:#fff;box-sizing:border-box}
 html.ov .lkrow.lk1{border-color:#f2c318;background:rgba(112,96,28,.72)}html.ov .lkrow.lk2{border-color:#6f8fd6;background:rgba(40,68,116,.72)}html.ov .lkrow.lk3{border-color:#c9772a;background:rgba(104,58,22,.72)}
 html.ov .lkrow .gav{border:2px solid #fff;box-shadow:none;width:48px;height:48px;border-radius:50%;flex:none;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;font-size:20px;background:#555;overflow:hidden}html.ov .lkrow .lkph{background:#5a5a5a;border-color:#fff}html.ov .lkrow .lkph svg{fill:#d0d0d0}
-html.ov .lkrow.lk1 .gav{width:52px;height:52px}
 html.ov .lkt{min-width:0;display:grid;gap:2px}html.ov .lkn{font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000}html.ov .lkc{font-size:38px;line-height:1.05;font-weight:900;display:flex;align-items:center;gap:3px}html.ov .lkrow .lkh{color:#ff2d3a}html.ov .lkrow.lke .lkn{font-size:15px;color:#fff}html.ov .lkrow,html.ov .lkrow *{opacity:1}
 .lkh{font-style:normal;color:#e5242b;margin-left:3px}.lkco{color:inherit;font-size:.8em}
 
@@ -716,7 +731,8 @@ h2.fold:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radi
 @media (max-width:760px){.hkstep{grid-template-columns:auto 1fr 1fr}.hkact{grid-column:1/-1}}
 .cmdopt3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cmdf{display:grid;gap:4px;min-width:0}.cmdf label{font-size:12px;font-weight:700;color:var(--sub)}.cmdf input,.cmdf select{width:100%;box-sizing:border-box;height:40px;padding:0 10px;font-size:14px}.cmdhr{border-top:1px solid var(--line);margin:4px 0 0}.cmdhead{display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:700}.cmdvar{border:0;background:#5b7fa8;color:#fff;border-radius:8px;padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer}.cmdvp{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--card)}.cmdvp[hidden]{display:none}.cmdvp button{border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:6px;padding:2px 8px;font-family:monospace;cursor:pointer}
 .cmdcard{border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}.cmdch{display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(127,127,127,.12);font-size:14px}.cmdch b{flex:1}.cmdch button{border:0;border-radius:8px;width:34px;height:32px;padding:0;color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}.cmdpl{background:#1976d2}.cmdrm{background:#e57373}.cmdcard textarea{display:block;width:100%;box-sizing:border-box;border:0!important;border-radius:0!important;margin:0!important}
-.cmdadd{justify-self:start;border:0;background:#1976d2;color:#fff;border-radius:8px;padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer}.cmdadd:disabled{opacity:.5;cursor:default}
+#trgBody .mcrow .cmdhead .cmdvar,.cmdhead .cmdvar,.cmdvar{padding:3px 9px;height:auto;min-height:0;line-height:1.2;font-size:12px;font-weight:700;border-radius:8px}
+.cmdadd{justify-self:end;border:0;background:#1976d2;color:#fff;border-radius:8px;padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer}.cmdadd:disabled{opacity:.5;cursor:default}
 .tghead{display:grid!important;grid-template-columns:76px minmax(0,1fr) auto;grid-template-rows:auto auto;gap:8px 14px!important;align-items:center}.tghead>.tpick{grid-row:1/3;width:76px;height:76px;align-self:start}.tghead>.tpick{min-width:76px!important;flex:none!important}.tghead>.tpick img{max-width:70px!important;max-height:70px!important;width:auto;height:auto;object-fit:contain!important}.tghead .tg-nm{grid-column:2;grid-row:1;width:100%;box-sizing:border-box;height:42px}.tghead .tg-act{grid-column:3;grid-row:1;display:flex;gap:8px;align-items:center}.tghead .tg-meta{grid-column:2/4;grid-row:2;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}#trgBody .tghead .tg-meta label{font-size:15px;flex:0 0 auto}
 @media (max-width:620px){.cmdopt3{grid-template-columns:1fr 1fr}.tghead{grid-template-columns:64px minmax(0,1fr)}.tghead .tg-act{grid-column:1/3;grid-row:3}.tghead .tg-meta{grid-column:1/3;grid-row:2}.tghead>.tpick{width:64px;height:64px;grid-row:1}}
 .cmdf select,.hkf select,.cntctl select{font-size:14px!important;font-family:inherit;appearance:none;-webkit-appearance:none;background-color:var(--bg)!important;color:var(--tx)!important;border:1px solid var(--line)!important;border-radius:8px!important;padding:0 32px 0 10px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23999' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;cursor:pointer}.cmdf select:focus,.hkf select:focus,.cntctl select:focus{outline:2px solid var(--ac);outline-offset:-1px}.cmdf select option,.hkf select option,.cntctl select option{background:var(--card);color:var(--tx)}
@@ -1310,7 +1326,7 @@ function ovTestSend(name,coins,count,user,seed){   // テストの発動を、�
 }
 // ライブと同じ流れで送る: 中継が「本物のギフトが届いた」ときと同じ入り口で処理する(ログ・Pavlok・ガチャ・効果音・トリガー・OBS・ギフト記録が、すべて本物と同じに動く)。Shiftを押しながらだと、コインや集計にも数える。TikTokにつながっていないときは、ふつうのテストで出す
 function liveSend(g,ev){try{if(!window.__DEV)return;const cnt=!!(ev&&ev.shiftKey);
-  if(tk&&tk.ws&&tk.ws.readyState===1&&tk.live&&window.RELAY_CODE){tk.ws.send(JSON.stringify({type:'fakeGift',code:String(window.RELAY_CODE),name:String(g.n).slice(0,60),id:g.id||'',coins:Math.round(+g.c||0),count:1,nickname:'テスト',counted:cnt}));return}
+  if(tk&&tk.ws&&tk.ws.readyState===1&&window.RELAY_CODE){tk.ws.send(JSON.stringify({type:'fakeGift',code:String(window.RELAY_CODE),name:String(g.n).slice(0,60),id:g.id||'',coins:Math.round(+g.c||0),count:1,nickname:'テスト',counted:cnt}));return}
   onGiftT({user:'テスト',gift:g,count:1})}catch(e){}}
 function onGiftT(a){const seed=newSeed();window.__noCap=true;try{onGift(Object.assign({},a,{seed}))}finally{window.__noCap=false}ovTestSend(a.gift.n,a.gift.c,a.count||1,a.user,seed)}
 function onGift({user,gift,count=1,seed}){const TST=!!window.__noCap;   // テスト・手動の発動は、コイン数・応援ランキング・ギフトの数には数えない
@@ -2263,7 +2279,7 @@ window.onTikTokGift=ev=>{
   const n=ev.giftName||ev.name,c=+(ev.diamondCount??ev.coins??0)||0;
   const img=/^https?:\/\//i.test(ev.giftImage||'')?String(ev.giftImage):'';
   const gid=(ev.giftId!=null&&ev.giftId!=='')?String(ev.giftId).slice(0,30):'';   // ギフトID(日本語名でも英語名でも同じ番号)
-  let g=GIFTS.find(x=>x.n===n)||GIFTS.find(x=>x.n===aliasTo(n))||(gid?GIFTS.find(x=>x.id===gid):null);
+  let g=GIFTS.find(x=>x.n===n)||LIKEGIFTS.find(x=>x.n===n)||GIFTS.find(x=>x.n===aliasTo(n))||(gid?GIFTS.find(x=>x.id===gid):null);   // いいね・フォローのガチャ(個人いいね など)も、ここで見つける
   if(!g&&img&&!NOMERGE){const k=imgKey(img);if(k.length>=8){const m=GIFTS.find(x=>x.img&&x.n!==n&&imgKey(x.img)===k);if(m){TKALIAS[String(n).toLowerCase()]=m.n;saveAlias();g=m}}}   // 名前が違っても、同じ画像なら、同じギフトとして扱い、別名を覚える(例: Heart Me = ハートミー)
   if(!g){g={n,e:guessEmoji(String(n)),c,img,tk:true,id:gid||undefined};GIFTS.push(g);saveGifts();refreshGifts()}
   else if(img&&g.img!==img){g.img=img;saveGifts();buildGm();buildCfg()}
@@ -2370,7 +2386,11 @@ function tkHandle(d){
   if(t==='mul'){if(window.ovMul)window.ovMul(d);return}
   if(t==='gtaDeath'){try{if(window.wlAdd)window.wlAdd(-1)}catch(e){}return}   // GTAでプレイヤーが死んだら、負け(−Win)のカウンターを1増やす
   if(t==='win'){if(window.wlRelay&&!window.wlRelay(d))return;window.setWin(d.n,d.goal,d);return}
-  if(t==='like'){const u=String(d.nickname||d.uniqueId||'?');avaSet(u,d.avatar);const n=Math.max(0,Math.min(1000,Math.floor(+d.likeCount||0)));if(n){const pu=st.likes[u]||0,pt=st.likeTotal||0;st.likes[u]=pu+n;st.likeTotal=pt+n;render();if(window.mcLike)window.mcLike(u,pu,pu+n,pt,pt+n);tvLike(pu,pu+n,pt,pt+n)}return}
+  if(t==='like'){const u=String(d.nickname||d.uniqueId||'?');avaSet(u,d.avatar);const n=Math.max(0,Math.min(1000,Math.floor(+d.likeCount||0)));if(n){let pu,pt;
+    if(d.uLikes!=null&&d.tLikes!=null){pu=Math.max(0,+d.uLikes-n);pt=Math.max(0,+d.tLikes-n);st.likes[u]=+d.uLikes;st.likeTotal=+d.tLikes}   // 中継が数えた値を使う(どのページも、同じ数で判定する)
+    else{pu=st.likes[u]||0;pt=st.likeTotal||0;st.likes[u]=pu+n;st.likeTotal=pt+n}
+    const nu=st.likes[u],nt=st.likeTotal;render();if(window.mcLike)window.mcLike(u,pu,nu,pt,nt);tvLike(pu,nu,pt,nt)}return}
+  if(t==='likeState'){if(d.likes&&typeof d.likes==='object'){st.likes=Object.assign({},d.likes);st.likeTotal=Math.max(0,+d.total||0);try{render()}catch(e){}}return}
   if((t==='gift'||d.giftName)&&(d.giftName||d.name))window.onTikTokGift(d);
 }
 function tkDisconnect(silent){
@@ -2488,23 +2508,28 @@ function playCustom(name,mul=1){
 }
 // ===== ギフトごとの音声 =====
 const gs={};
-try{const x=JSON.parse(localStorage.getItem('giftSfx')||'null');if(x)for(const k in x)gs[k]={on:x[k].on!==false,vol:Math.min(100,Math.max(0,+x[k].vol||0)),buf:null,fname:'',lib:typeof x[k].lib==='string'?x[k].lib:''}}catch(e){}
+try{const x=JSON.parse(localStorage.getItem('giftSfx')||'null');if(x)for(const k in x)gs[k]={on:x[k].on!==false,vol:Math.min(100,Math.max(0,+x[k].vol||0)),buf:null,fname:'',lib:typeof x[k].lib==='string'?x[k].lib:'',rep:x[k].rep==='cancel'||x[k].rep==='layer'?x[k].rep:''}}catch(e){}
 gsReady=true;
 function gsOf(g){if(!gs[g.n]){let v=20;try{v=TRGVOL}catch(e){}gs[g.n]={on:true,vol:v,buf:null,fname:''}}return gs[g.n]}   // 初めの音量は「各トリガーの初期音量」
-function saveGs(){try{const o={};for(const k in gs){const v=gs[k];o[k]={on:v.on,vol:v.vol,lib:v.lib||''}}localStorage.setItem('giftSfx',JSON.stringify(o))}catch(e){}}
-function playBuf(buf,vol){
+function saveGs(){try{const o={};for(const k in gs){const v=gs[k];o[k]={on:v.on,vol:v.vol,lib:v.lib||'',rep:v.rep||''}}localStorage.setItem('giftSfx',JSON.stringify(o))}catch(e){}}
+// 連打したときの効果音: 「キャンセル」(同じギフト/トリガーの前の音を止めて、新しい音だけ鳴らす。初期値)か「かぶせる」(重ねて鳴らす)。key があるものだけが対象
+const SNDREP='cancel';   // 初期値はキャンセル(トリガーごとに「かぶせる」を選べる)
+const SNDLAST={};
+function playBuf(buf,vol,key,mode){
   const a=getAc();if(!a)return;
   const src=a.createBufferSource(),g=a.createGain();
-  src.buffer=buf;g.gain.value=vol/100;src.connect(g);g.connect(a.destination);sfxTrack(src);src.start();
+  src.buffer=buf;g.gain.value=vol/100;src.connect(g);g.connect(a.destination);sfxTrack(src);
+  if(key&&(mode||SNDREP)==='cancel'){const o=SNDLAST[key];if(o){try{o.stop()}catch(e){}}SNDLAST[key]=src;src.addEventListener('ended',()=>{if(SNDLAST[key]===src)delete SNDLAST[key]})}
+  src.start();
 }
 // ギフトの音を鳴らす: そのギフトの設定した音だけ
 function gsnd(g,tier){if(window.__sndSkip)return;gsound(g,tier)}
-function gsound(g,tier){
+function gsound(g,tier,keep){
   if(!st.snd)return;
   const c=gs[g.n];
   if(c){
     if(!c.on)return;
-    if(c.buf){playBuf(c.buf,c.vol*GSM/100);return}
+    if(c.buf){playBuf(c.buf,c.vol*GSM/100,keep?null:'g:'+g.n);return}
   }
   // ギフトごとの音を選んでいないときは、鳴らさない(金額別の初期音は、なくしました)
 }
@@ -2520,7 +2545,7 @@ let TRGVOL=20;try{const raw=localStorage.getItem('trgDefVol');const v=+raw;if(ra
 // 一度だけ: 以前100%で保存されたガチャ用トリガーの効果音を、初期音量にそろえる
 try{if(!localStorage.getItem('gsVolMig1')){let ch=false;for(const k in gs){if(k.indexOf('trg:')!==0&&slotCfg[k]&&slotCfg[k].listed&&gs[k].vol===100){gs[k].vol=TRGVOL;ch=true}}if(ch)saveGs();localStorage.setItem('gsVolMig1','1')}}catch(e){}
 // トリガーの効果音(トリガーが発動したときに鳴らす。設定がなければ鳴らさない)
-function playTrg(key){if(!st.snd)return;if(TMUTE.has(key))return;const c=gs[key];if(c&&c.on&&c.buf)playBuf(c.buf,c.vol*GSM/100)}
+function playTrg(key){if(!st.snd)return;if(TMUTE.has(key))return;const c=gs[key];if(c&&c.on&&c.buf){const kk=key.indexOf('trg:g:')===0?key.slice(6):'',keep=!!(kk&&window.mcIsGachaKey&&window.mcIsGachaKey(kk));playBuf(c.buf,c.vol*GSM/100,keep?null:key,c.rep)}}   // ガチャのトリガーの音は、これまで通り(重ねて鳴らす)
 window.playTrg=playTrg;
 const tierOf=c=>c>=1000?'huge':c>=100?'big':c>=10?'mid':'small';
 function buildGsfx(){buildCfg()}   // ギフトごとの効果音は、スロット/ガチャ設定の各ギフトの行に入っています
@@ -2593,6 +2618,14 @@ async function libInit(){
   sndReady=true;refreshLib();
 }
 // ===== 効果音の1行(ギフト音声・システム音声で共通) =====
+// トリガーごとの「連打したときの効果音」(空=共通の設定に従う)
+function repSel(box,s,save){
+  const row=box.lastElementChild;   // 効果音の行(ギャラリーボタンの右に置く)
+  const sel=document.createElement('select');sel.className='repsel';
+  sel.title='連打したとき: ギフトが連打されたときの、この効果音の鳴らし方です\nキャンセル=前の音を止めて、新しい音だけ鳴らします\nかぶせる=前の音を止めずに、重ねて鳴らします';
+  sel.innerHTML='<option value="">連打:キャンセル</option><option value="layer">連打:かぶせる</option>';
+  sel.value=s.rep==='layer'?'layer':'';sel.onchange=()=>{s.rep=sel.value;if(save)save()};
+  const g=row&&row.querySelector('.gal');if(g)g.after(sel);else box.appendChild(sel);return sel}
 function mkRow(box,label,s,save,demo,defTxt,compact,zeroLbl){
   const row=document.createElement('div');row.className='sfxrow'+(compact?' cmp':'');
   // ギフトごとの効果音は、1行にまとめた形(鳴らす・音量・音の選択・試聴・ファイル追加)
@@ -3059,7 +3092,7 @@ async function runSlot(d){
       const li=document.createElement('li');li.textContent=`🎰 ${j.gacha?'ガチャ: '+j.itemName:'ジャックポット!'} [${rkOf(presetOf(j.gift),j.rar)}]${j.cont?'(継続 '+j.cont+')':''}`;
       $('log').prepend(li);render()};
     if(gm&&!gskip){const cn=j.coins,we=(GSN[j.gift.n]&&GSN[j.gift.n].gwhoosh)||sfx.gwhoosh;
-      if(!(we&&(we.buf||!we.on)))gsound(j.gift,cn>=1000?'huge':cn>=100?'big':cn>=10?'mid':'small');   // 「回り始め」の音を選んでいる(またはオフ)ときは、金額別の初期音はいっしょに鳴らさない
+      if(!(we&&(we.buf||!we.on)))gsound(j.gift,cn>=1000?'huge':cn>=100?'big':cn>=10?'mid':'small',true);   // 「回り始め」の音を選んでいる(またはオフ)ときは、金額別の初期音はいっしょに鳴らさない
       j.sndDone=true}   // ガチャの効果音は、ガチャを回し始めるのと同時に鳴らす
     if(gm&&vis.gacha&&!gskip){await gacha(j,credit)}   // 継続は、ガチャの画面の中で続けて回ります
     else for(;;){   // 演出オフ時は、結果だけ即座に決める(継続も最大 CONT_MAX 回)
@@ -4383,7 +4416,7 @@ render();
       if(window.mcGnCtl){const gl=document.createElement('span');gl.style.cssText='display:inline-flex;align-items:center;gap:6px;margin-left:auto';gl.append('ガチャ ',window.mcGnCtl(r,()=>build(),(()=>{const v=($('pvPre')||{}).dataset.eff;return v==null||v===''?null:+v})()));r2.append(gl)}   // ガチャの景品に入れる(番号とレアリティ)
       const sd=document.createElement('div');sd.style.margin='4px 0';   // 効果音(ギフトが届いたときに鳴らす)
       {const key='trg:p:'+g.n,s=gs[key]||(gs[key]={on:true,vol:TRGVOL,buf:null,fname:'',lib:''});
-       mkRow(sd,'効果音',s,saveGs,()=>{if(s.buf)playBuf(s.buf,s.vol)},'音を選ぶと、ギフトが届いたときに鳴ります',true,'(鳴らさない)')}
+       mkRow(sd,'効果音',s,saveGs,()=>{if(s.buf)playBuf(s.buf,s.vol)},'音を選ぶと、ギフトが届いたときに鳴ります',true,'(鳴らさない)');repSel(sd,s,saveGs)}
             const dx=document.createElement('details');dx.className='pvx';   // 効果音・動画は、開け閉めできる
       const sy=document.createElement('summary'),vrow=mkVidRow(r,save);dx.append(sy,sd,vrow);
       const paintX=()=>{const sn=gs['trg:p:'+g.n],hasS=!!(sn&&sn.on&&(sn.buf||sn.lib)),hasV=!!(r.vid&&r.vid.on!==false&&r.vid.src);sy.innerHTML=`<span>🔊 効果音・🎬 動画</span><b class="${hasS?'on':''}">🔊${hasS?'あり':'なし'}</b><b class="${hasV?'on':''}">🎬${hasV?'あり':'なし'}</b>`};
@@ -4844,7 +4877,7 @@ render();
         const pl=document.createElement('button');pl.type='button';pl.className='cmdpl';pl.textContent='▶';pl.title='このコマンドだけ、1回送ってみる(GTAを起動していて、中継につながっているとき)';
         pl.onclick=()=>{if(!fire(r.blocks[i],{user:'テスト',gift:'テスト',count:1,coins:0,rarity:'N',item:'テスト'},'テスト'))note('コマンドが空か、中継プログラムにつながっていません')};
         const rm=document.createElement('button');rm.type='button';rm.className='cmdrm';rm.textContent='✕';rm.title='このコマンドを消す';rm.style.visibility=r.blocks.length>1?'visible':'hidden';rm.onclick=()=>{r.blocks.splice(i,1);sync();renderGta()};
-        ch.append(nm,pl,rm);
+        ch.append(nm,rm);
         let [c0,v0]=gtaSplit(t);if(c0&&gtaN(c0)!==c0){c0=gtaN(c0);r.blocks[i]=v0?c0+':'+v0:c0}   // STEの命令は、自動で zinova_ 付きに直す
         const lab=document.createElement('div');lab.className='gtalab';lab.textContent='選択したイベント';
         const row=document.createElement('div');row.className='gtarow';
@@ -4890,7 +4923,7 @@ render();
         pl.onclick=()=>{if(!fire(r.blocks[i],{user:'テスト',gift:'テスト',count:1,coins:0,rarity:'N',item:'テスト'},'テスト'))note('コマンドが空か、Minecraft連携が有効ではありません')};
         const rm=document.createElement('button');rm.type='button';rm.className='cmdrm';rm.textContent='✕';rm.title='このコマンド欄を消す';rm.style.visibility=r.blocks.length>1?'visible':'hidden';
         rm.onclick=()=>{r.blocks.splice(i,1);sync();render()};
-        ch.append(nm,pl,rm);
+        ch.append(nm,rm);
         const x=ta(t,place,v=>{r.blocks[i]=v;sync()});x.classList.add('gcmd');x.addEventListener('focus',()=>{lastTa=x});
         if(MOB){const se=document.createElement('select');se.className='gtaevs';
           const mm=/^(\d+)(?:\s+(.*?))?(?:\s*[:：×xX]\s*\d+)?$/.exec(String(r.blocks[i]||'').trim());const saved=mm?{i:+mm[1],name:mm[2]||('イベント'+mm[1])}:null;
@@ -4925,10 +4958,11 @@ render();
     return `<span class="tv" title="${esc(vol)}">${esc(vol)}</span><span class="tc" title="${esc((hk?['🎹 '+hk]:[]).concat(lines(cmds).map(LB)).join('\n'))}">${t?esc(t):'コマンドなし'}</span>`;
   }
   // トリガーの効果音の設定(変更画面に入れる)
-  function trgSound(w,key){
+  function trgSound(w,key,isGacha){
     const s=gs[key]||(gs[key]={on:true,vol:TRGVOL,buf:null,fname:'',lib:''});
     const box=document.createElement('div');box.style.margin='12px 0';
     mkRow(box,'効果音',s,saveGs,()=>{if(s.buf)playBuf(s.buf,s.vol)},'音を選ぶと、発動したときに鳴ります',true,'(鳴らさない)');
+    if(!isGacha)repSel(box,s,saveGs);   // ガチャのトリガーの音は、これまで通り(重ねて鳴らす)なので、選べません
     const t0=w.querySelector(':scope>.cmded')||w.querySelector(':scope>textarea');if(t0)w.insertBefore(box,t0);else w.append(box);   // コマンド入力欄の上に置く
   }
   // ===== 画像ギャラリー(追加した画像をここに残して、選び直せる) =====
@@ -5388,7 +5422,7 @@ render();
       const nmi=document.createElement('input');nmi.type='text';nmi.maxLength=20;nmi.value=r.label||'';nmi.placeholder='名前('+g.n+')';nmi.title='このトリガーの名前(空にすると、ギフト名)';nmi.style.cssText='flex:1 1 120px;min-width:0;font:inherit;font-weight:600;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--tx)';
       nmi.onchange=()=>{r.label=nmi.value.trim().slice(0,20);save();syncPool()};
       h.append(nmi,t,x);w.append(h,cmdEditor(r,PLACE));w.style.opacity=1;
-      trgSound(w,'trg:g:'+n);w.append(mkVidRow(r,save));const im1=trgImage(w,r);h.insertBefore(im1,nmi);gachaSection(w,r,false,h,t);trgHead(h,im1,nmi,null,[t,x]);
+      trgSound(w,'trg:g:'+n,!!r.gacha);w.append(mkVidRow(r,save));const im1=trgImage(w,r);h.insertBefore(im1,nmi);gachaSection(w,r,false,h,t);trgHead(h,im1,nmi,null,[t,x]);
       const tb=document.createElement('span');tb.className='tchip sq'+(r.gacha?' gch':'');tb.dataset.k='g:'+n;tb.style.setProperty('--c',r.on===false?'var(--line)':RAR[0].c);
       const tm=document.createElement('button');tm.type='button';tm.className='tm';tm.title='押すと、このトリガーを変更する画面が開きます';
       tm.innerHTML=`<span class="tn" title="${esc(gName(n,r))}">${esc(gName(n,r))}</span><span class="sub"></span>${trgInfo('trg:g:'+n,r.cmds,hkSum(r))}`;
@@ -5453,7 +5487,7 @@ render();
   const followed=new Set();
   window.mcFollow=user=>{
     const u=String(user||'?');if(followed.has(u))return;followed.add(u);
-    try{const g=LIKEGIFTS.find(q=>q.like==='F'),c=g&&slotCfg[g.n];if(c&&c.listed&&c.on)enqueueSlot(u,g,1,0,()=>{})}catch(e){}   // ガチャのフォロー
+    try{const g=LIKEGIFTS.find(q=>q.like==='F'),c=g&&slotCfg[g.n];if(c&&c.listed&&c.on){const sd=newSeed();enqueueSlot(u,g,1,0,()=>{},sd);ovTestSend(g.n,0,1,u,sd)}}catch(e){}   // ガチャのフォロー(OBSのオーバーレイにも、同じ結果で流す)
     MC.cust.forEach(c=>{
       if(c.kind!=='follow'||c.on===false)return;
       playTrg('trg:c:'+c.id);vidMon(c);
@@ -5461,9 +5495,10 @@ render();
     });
   };
   // いいねが届いたとき: 決めた数を超えるたびに、いいねトリガーを発動する
+  window.mcIsGachaKey=k=>{const r=MC.rules[k];return !!(r&&r.gacha)};
   window.mcLike=(user,prevU,nowU,prevT,nowT)=>{
     LIKEGIFTS.forEach(g=>{if(g.like==='M'||g.like==='F')return;const c=slotCfg[g.n];if(!c||!c.listed||!c.on)return;const th=likeTh(c.th),a=g.like==='P'?prevU:prevT,b=g.like==='P'?nowU:nowT;
-      if(Math.floor(b/th)>Math.floor(a/th))enqueueSlot(user,g,1,0,()=>{})});
+      if(Math.floor(b/th)>Math.floor(a/th)){const sd=newSeed();enqueueSlot(user,g,1,0,()=>{},sd);ovTestSend(g.n,0,1,user,sd)}});   // OBSのオーバーレイは、いいねのトリガーを自分では判定しない。ダッシュボードが判定して、同じ結果(seed)で、OBSにも流す
     MC.cust.forEach(c=>{
       if(!c.kind||c.kind==='follow'||c.on===false)return;
       const th=Math.max(1,c.th|0),hit=c.kind==='likeP'?Math.floor(nowU/th)>Math.floor(prevU/th):Math.floor(nowT/th)>Math.floor(prevT/th);
