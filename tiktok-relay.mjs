@@ -265,7 +265,7 @@ function startTikfinity(room) {
   const adapter = { disconnect: () => { try { ws.close(); } catch {} } };
   room.conn = adapter;
   const t0 = Date.now();
-  let opened = false;
+  let opened = false, lastErr = '';
   ws.on('open', () => {
     if (room.conn !== adapter) return;
     opened = true;
@@ -335,7 +335,7 @@ function startTikfinity(room) {
     else if (ev.includes('like')) onLikeEv(room, d);
     else if (ev.includes('follow')) onFollowEv(room, d);
   });
-  ws.on('error', (e) => log(`[@${room.id}] TikFinity エラー: ${e?.message || e}`));
+  ws.on('error', (e) => { lastErr = String(e?.code || e?.message || e).slice(0, 80); (room.tfErrs ||= {})[url] = lastErr; log(`[@${room.id}] TikFinity エラー(${url}): ${e?.message || e}`); });
   ws.on('close', () => {
     if (room.conn !== adapter) return;
     const sec = Math.round((Date.now() - t0) / 1000);
@@ -350,7 +350,7 @@ function startTikfinity(room) {
       }
       room.tfFail = 0;
     }
-    setStatus(room, 'error', opened ? 'TikFinityとの接続が切れました' : `TikFinityにつながりません(${cands.join(' / ')} を試しました。TikFinityのデスクトップアプリが起動しているか、ページの「TikFinityのURL」のポート番号が、TikFinityの設定と合っているか確認してください)`);
+    setStatus(room, 'error', opened ? 'TikFinityとの接続が切れました' : `TikFinityにつながりません(${cands.map((u) => `${u} → ${room.tfErrs?.[u] || '応答なし'}`).join(' / ')} を試しました。TikFinityのデスクトップアプリが起動しているか、ページの「TikFinityのURL」のポート番号が、TikFinityの設定と合っているか確認してください)`);
     scheduleRetry(room);
   });
 }
