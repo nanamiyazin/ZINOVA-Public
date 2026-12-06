@@ -245,17 +245,7 @@ function onFollowEv(room, data) {   // 新規フォロワー: ステータスバ
 // TikFinity(デスクトップアプリ)経由: TikFinityが持っている WebSocket(既定 ws://127.0.0.1:21213/)に、こちらからつないで、届くイベントを受け取る。
 // 形式は {event, data}。data は TikTok-Live-Connector と同じ形(giftName・diamondCount・repeatCount・nickname・uniqueId など)
 function startTikfinity(room) {
-  // 同じPC内のURL(127.0.0.1 / localhost / ::1)のときは、PCによって「どの書き方でつながるか」が違うので、順番に試す
-  const base = room.tfUrl || 'ws://127.0.0.1:21213/';
-  let cands = [base];
-  try {
-    const u = new URL(base);
-    if (['127.0.0.1', 'localhost', '[::1]'].includes(u.hostname)) {
-      cands = ['127.0.0.1', '[::1]', 'localhost'].map((h) => { const x = new URL(base); x.hostname = h; return x.toString(); });
-    }
-  } catch {}
-  const idx = (room.tfTry || 0) % cands.length;
-  const url = cands[idx];
+  const url = room.tfUrl || 'ws://127.0.0.1:21213/';
   setStatus(room, 'connecting', `TikFinityに接続中…(${url})`);
   let ws;
   try { ws = new WsClient(url); } catch (e) {
@@ -265,13 +255,11 @@ function startTikfinity(room) {
   const adapter = { disconnect: () => { try { ws.close(); } catch {} } };
   room.conn = adapter;
   const t0 = Date.now();
-  let opened = false, lastErr = '';
+  let opened = false;
   ws.on('open', () => {
     if (room.conn !== adapter) return;
     opened = true;
     room.tries = 0;
-    room.tfFail = 0;
-    log(`[@${room.id}] TikFinityにつながりました(${url})`);
     setStatus(room, 'connected', 'TikFinityに接続しました(TikTokの配信につながっているかは、TikFinityの画面で確認してください)');
   });
   const tfMsgs = new Set(), tfStreak = new Map();
@@ -335,22 +323,12 @@ function startTikfinity(room) {
     else if (ev.includes('like')) onLikeEv(room, d);
     else if (ev.includes('follow')) onFollowEv(room, d);
   });
-  ws.on('error', (e) => { lastErr = String(e?.code || e?.message || e).slice(0, 80); (room.tfErrs ||= {})[url] = lastErr; log(`[@${room.id}] TikFinity エラー(${url}): ${e?.message || e}`); });
+  ws.on('error', (e) => log(`[@${room.id}] TikFinity エラー: ${e?.message || e}`));
   ws.on('close', () => {
     if (room.conn !== adapter) return;
     const sec = Math.round((Date.now() - t0) / 1000);
     log(`[@${room.id}] TikFinityとの接続が切れました(${sec}秒)`);
-    if (!opened && cands.length > 1) {
-      room.tfFail = (room.tfFail || 0) + 1;
-      room.tfTry = idx + 1;   // 次は、別の書き方で試す
-      if (room.tfFail < cands.length) {   // 1周するまでは、すぐ次を試す
-        clearTimeout(room.retry);
-        room.retry = setTimeout(() => { if (room.conn === adapter) startTikfinity(room); }, 300);
-        return;
-      }
-      room.tfFail = 0;
-    }
-    setStatus(room, 'error', opened ? 'TikFinityとの接続が切れました' : `TikFinityにつながりません(${cands.map((u) => `${u} → ${room.tfErrs?.[u] || '応答なし'}`).join(' / ')} を試しました。TikFinityのデスクトップアプリが起動しているか、ページの「TikFinityのURL」のポート番号が、TikFinityの設定と合っているか確認してください)`);
+    setStatus(room, 'error', opened ? 'TikFinityとの接続が切れました' : 'TikFinityにつながりません(TikFinityのデスクトップアプリが起動しているか、URLとポート番号が合っているか確認してください)');
     scheduleRetry(room);
   });
 }
