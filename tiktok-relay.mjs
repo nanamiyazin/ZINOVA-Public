@@ -38,14 +38,15 @@ function openGiftPage(f, onErr) {
   try {
     if (process.env.ZINOVA_APP_WINDOW !== '0') {
       const url = pathToFileURL(f).href, E = process.env, c = [];
+      const sz = /^\d{3,4}[,x]\d{3,4}$/.test(E.ZINOVA_WINDOW_SIZE || '') ? E.ZINOVA_WINDOW_SIZE.replace('x', ',') : '1600,1000', appArgs = ['--app=' + url, '--window-size=' + sz];   // 窓の大きさ(横,縦)。ZINOVA_WINDOW_SIZE=1800,1000 のように変えられます。画面より大きいときは、自動で収まります
       if (process.platform === 'win32') {
         for (const b of [E.ProgramFiles, E['ProgramFiles(x86)'], E.LOCALAPPDATA]) if (b) c.push(path.join(b, 'Google', 'Chrome', 'Application', 'chrome.exe'));
         for (const b of [E['ProgramFiles(x86)'], E.ProgramFiles]) if (b) c.push(path.join(b, 'Microsoft', 'Edge', 'Application', 'msedge.exe'));
         const exe = c.find((x) => existsSync(x));
-        if (exe) { const k = spawn(exe, ['--app=' + url], { stdio: 'ignore', detached: true }); k.on('error', plain); k.unref(); return 'app'; }
+        if (exe) { const k = spawn(exe, appArgs, { stdio: 'ignore', detached: true }); k.on('error', plain); k.unref(); return 'app'; }
       } else if (process.platform === 'darwin') {
         for (const n of ['Google Chrome', 'Microsoft Edge']) if (existsSync(`/Applications/${n}.app`)) {
-          const k = spawn('open', ['-na', n, '--args', '--app=' + url], { stdio: 'ignore', detached: true }); k.on('error', plain); k.unref(); return 'app';
+          const k = spawn('open', ['-na', n, '--args', ...appArgs], { stdio: 'ignore', detached: true }); k.on('error', plain); k.unref(); return 'app';
         }
       }
     }
