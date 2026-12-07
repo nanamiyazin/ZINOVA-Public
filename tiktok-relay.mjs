@@ -13,7 +13,7 @@ import { randomBytes, timingSafeEqual, createHash } from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, writeFileSync, readFileSync, mkdirSync, readdirSync, statSync, createReadStream, createWriteStream, renameSync, unlinkSync, rmSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createPavlok } from './pavlok.mjs';
 import { createMc } from './mc.mjs';
 import { createMcServer } from './mcserver.mjs';
@@ -28,6 +28,37 @@ const HOST = process.env.HOST || '127.0.0.1';
 const ARGS = process.argv.slice(2);
 const CLI_ID = (ARGS.find((a) => !a.startsWith('--')) || process.env.TIKTOK_ID || '').replace(/^@/, '');
 const OPEN_PAGE = ARGS.includes('--open') || process.env.OPEN_PAGE === '1';
+// ページは、タブやブックマークバーのない「アプリ表示」の専用ウィンドウで開きます(画面を広く使えます)。Chrome / Edge が見つからないときは、普段のブラウザで開きます。ZINOVA_APP_WINDOW=0 で、普通に開く
+function openGiftPage(f, onErr) {
+  const plain = () => {
+    const [cmd, args] = process.platform === 'win32' ? ['rundll32', ['url.dll,FileProtocolHandler', f]]
+      : process.platform === 'darwin' ? ['open', [f]] : ['xdg-open', [f]];
+    const c = spawn(cmd, args, { stdio: 'ignore', detached: true }); c.on('error', onErr); c.unref();
+  };
+  try {
+    if (process.env.ZINOVA_APP_WINDOW !== '0') {
+      const url = pathToFileURL(f).href, E = process.env, c = [];
+      if (process.platform === 'win32') {
+        for (const b of [E.ProgramFiles, E['ProgramFiles(x86)'], E.LOCALAPPDATA]) if (b) c.push(path.join(b, 'Google', 'Chrome', 'Application', 'chrome.exe'));
+        for (const b of [E['ProgramFiles(x86)'], E.ProgramFiles]) if (b) c.push(path.join(b, 'Microsoft', 'Edge', 'Application', 'msedge.exe'));
+        const exe = c.find((x) => existsSync(x));
+        if (exe) { const k = spawn(exe, ['--app=' + url], { stdio: 'ignore', detached: true }); k.on('error', plain); k.unref(); return 'app'; }
+      } else if (process.platform === 'darwin') {
+        for (const n of ['Google Chrome', 'Microsoft Edge']) if (existsSync(`/Applications/${n}.app`)) {
+          const k = spawn('open', ['-na', n, '--args', '--app=' + url], { stdio: 'ignore', detached: true }); k.on('error', plain); k.unref(); return 'app';
+        }
+      }
+    }
+  } catch {}
+  plain(); return 'plain';
+}
+// 「--open-page」: 中継は起動せず、ページだけを開いて終わります(ZINOVA.vbs / start-windows.bat が、すでに動いているときに使います)
+if (ARGS.includes('--open-page')) {
+  const f = path.join(path.dirname(fileURLToPath(import.meta.url)), 'gift-live.html');
+  if (existsSync(f)) openGiftPage(f, () => {});
+  setTimeout(() => process.exit(0), 600);
+  await new Promise(() => {});
+}
 const ID_RE = /^[A-Za-z0-9._]{1,40}$/;
 
 const lib = await import('tiktok-live-connector');
@@ -238,6 +269,18 @@ function likeState(room) {   // あとからつないだページ(OBSの読み�
   const top = [...(room.likes || new Map()).entries()].sort((a, b) => b[1] - a[1]).slice(0, 100);
   return { type: 'likeState', likes: Object.fromEntries(top), total: room.likeTotal || 0 };
 }
+function onChatEv(room, data) {   // コメント: ページへ流す(「決めた言葉と同じコメント」で発動するトリガー用)
+  const text = String(data?.comment ?? data?.text ?? data?.message ?? data?.content ?? '').slice(0, 300);
+  if (!text) return;
+  const mid = data?.msgId ? String(data.msgId) : '';
+  if (mid) {   // 同じコメントが2回届いても、1回だけ流す
+    const seen = room.chatIds || (room.chatIds = new Set());
+    if (seen.has(mid)) return;
+    seen.add(mid);
+    if (seen.size > 300) seen.delete(seen.values().next().value);
+  }
+  broadcast(room, { type: 'comment', uniqueId: String(data?.uniqueId ?? ''), nickname: String(data?.nickname ?? data?.uniqueId ?? '?'), text });
+}
 function onFollowEv(room, data) {   // 新規フォロワー: ステータスバーの人数を増やす
   broadcast(room, { type: 'follow', uniqueId: String(data?.uniqueId ?? ''), nickname: String(data?.nickname ?? data?.uniqueId ?? '?'), avatar: avatarOf(data) });
 }
@@ -322,6 +365,7 @@ function startTikfinity(room) {
     }
     else if (ev.includes('like')) onLikeEv(room, d);
     else if (ev.includes('follow')) onFollowEv(room, d);
+    else if (ev.includes('chat') || ev.includes('comment')) onChatEv(room, d);
   });
   ws.on('error', (e) => log(`[@${room.id}] TikFinity エラー: ${e?.message || e}`));
   ws.on('close', () => {
@@ -349,6 +393,7 @@ async function startRoom2(room) {
   conn.on('gift', (data) => onGiftEv(room, data));
   conn.on('like', (data) => onLikeEv(room, data));
   conn.on('follow', (data) => onFollowEv(room, data));
+  conn.on('chat', (data) => onChatEv(room, data));
   conn.on('connected', () => log(`[@${room.id}] 接続しました(ライブラリ ${LIB_VER})`));
   conn.on('streamEnd', (a) => { room.ended = true; log(`[@${room.id}] 配信が終了しました(${a?.action ?? a ?? ''})`); });
   conn.on('disconnected', (reason) => {
@@ -778,21 +823,16 @@ function openPage() {
   if (pageOpened) return; pageOpened = true;   // 'listening' が2回通知されても、ページは1回だけ開く
   const f = path.join(path.dirname(fileURLToPath(import.meta.url)), 'gift-live.html');
   if (!existsSync(f)) { log('gift-live.html が同じフォルダにないため、ページは開きません'); return; }
-  // 日本語やスペースを含むフォルダでも開けるよう、URL(%E3...)ではなく普通のパスで開く
-  const [cmd, args] = process.platform === 'win32' ? ['rundll32', ['url.dll,FileProtocolHandler', f]]
-    : process.platform === 'darwin' ? ['open', [f]] : ['xdg-open', [f]];
   try {
-    const c = spawn(cmd, args, { stdio: 'ignore', detached: true });
-    c.on('error', () => log(`ページを自動で開けませんでした。手動で開いてください: ${f}`));
-    c.unref();
-    log('ページをブラウザで開きました');
+    const how = openGiftPage(f, () => log(`ページを自動で開けませんでした。手動で開いてください: ${f}`));
+    log(how === 'app' ? 'ページを、専用ウィンドウ(タブなし)で開きました' : 'ページをブラウザで開きました');
   } catch { log(`ページを自動で開けませんでした。手動で開いてください: ${f}`); }
 }
 // ページ(ブラウザのウィンドウ)をすべて閉じたら、少し待って、中継プログラムも自動で終了します(stop-windows.bat と同じ結果)
 // 「--open」で起動したときは有効(既定: 閉じて5秒後 / 最初にページが開くまでは3分待つ)。AUTO_QUIT_SEC=0 で無効、数字で秒数を変えられます
 const AUTO_QUIT_SEC = process.env.AUTO_QUIT_SEC !== undefined && process.env.AUTO_QUIT_SEC !== '' ? Number(process.env.AUTO_QUIT_SEC) : (OPEN_PAGE ? 5 : 0);
 let quitTimer = null, quitAt = 0;
-const pageCount = () => { let n = 0; for (const c of wss.clients) if (!c._ov) n++; return n; };   // 配信用オーバーレイ(OBS)は数えない: 操作ページだけが対象
+const pageCount = () => { let n = 0; for (const c of wss.clients) if (!c._ov && !c._ext) n++; return n; };   // 配信用オーバーレイ(OBS)と、ほかのサイト(claude.ai のプレビューなど)から来た接続は数えない: この中継から開いた操作ページだけが対象
 function armAutoQuit(sec, why) {
   if (!(AUTO_QUIT_SEC > 0)) return;
   const at = Date.now() + sec * 1000;
@@ -800,7 +840,7 @@ function armAutoQuit(sec, why) {
   clearTimeout(quitTimer); quitAt = at;
   quitTimer = setTimeout(() => {
     quitTimer = null;
-    if (pageCount() > 0) return;
+    if (pageCount() > 0) { try { log(`自動終了を見送り: 操作ページが ${pageCount()} 件つながっています(${[...wss.clients].filter((c) => !c._ov && !c._ext).map((c) => c._origin || '(なし)').join(', ')})`); } catch {} return; }
     if (mcsrv.running()) return;   // Minecraftサーバーが動いている間は、終了しない
     log(`${why}ため、中継プログラムを終了します`);
     process.emit('SIGINT');
@@ -808,6 +848,12 @@ function armAutoQuit(sec, why) {
 }
 wss.on('listening', () => { if (OPEN_PAGE) Promise.race([pagePulled, new Promise((r) => setTimeout(r, 6000))]).then(() => setTimeout(openPage, 300)); armAutoQuit(180, 'ページが開かれなかった'); });
 wss.on('error', (e) => {
+  if (e.code === 'EADDRINUSE' && OPEN_PAGE) {   // 中継がすでに動いているときは、もう1つは起動せず、ページだけを開く
+    console.log('中継プログラムはすでに動いています。ページだけを開きます');
+    pageOpened = false; openPage();
+    setTimeout(() => process.exit(0), 800);
+    return;
+  }
   console.error('起動できませんでした:', e.message);
   process.exit(1);
 });
@@ -963,8 +1009,9 @@ const storeOk = (k) => typeof k === 'string' && k.length >= 1 && k.length <= 150
 const IS_DEV = existsSync(new URL('./dev.txt', import.meta.url));
 let DASH = null;   // ダッシュボードのページがつないでいる経路(id・TikFinity経由か・URL)
 let WINST = null;   // いまのWin数(ページから送られてきた値)。あとからつながった配信用オーバーレイにも渡します
-wss.on('connection', (ws) => {
-  clearTimeout(quitTimer);   // ページが開いている間は終了しない
+wss.on('connection', (ws, req) => {
+  { const o = String(req?.headers?.origin || ''); ws._origin = o; ws._ext = /^https?:\/\//i.test(o) && !/^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/i.test(o); }   // file:// や null のページは、ページ自身が知らせる(pageInfo)   // 別のサイトのページからの接続(開いたままでも、終了を止めない)
+  if (!ws._ext) clearTimeout(quitTimer);   // ページが開いている間は終了しない
   ws._room = null;
   if (PAGE_NEW) send(ws, { type: 'pageNew', hash: PAGE_NEW });
   if (CODE_PENDING.length) send(ws, { type: 'codeUpdate', files: CODE_PENDING });
@@ -1084,6 +1131,10 @@ wss.on('connection', (ws) => {
         send(ws, { type: 'ovSaved', ok: true, k, only });
         for (const c of wss.clients) if (c !== ws && c._ov === `${k}.${only || 'all'}`) send(c, { type: 'ovUpdated', k, only });   // 開いているオーバーレイに、更新を知らせる
       }
+    }
+    else if (m.type === 'pageInfo') {   // ページが、自分がこの中継から開いたものか知らせる: ほかのサイト(claude.ai のプレビューなど)なら、自動終了の数に入れない
+      ws._ext = m.local === false;
+      if (!ws._ext) clearTimeout(quitTimer); else if (pageCount() === 0) armAutoQuit(AUTO_QUIT_SEC, 'ページが閉じられた(外部のページだけが残っている)');
     }
     else if (m.type === 'ovTest') {   // ページのテストボタンの発動を、配信用オーバーレイ(OBSなど)にも流す(接続コードが合っているときだけ)
       if (codeOk(String(m.code || ''))) {
