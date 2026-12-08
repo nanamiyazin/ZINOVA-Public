@@ -38,14 +38,25 @@ function openGiftPage(f, onErr) {
   try {
     if (process.env.ZINOVA_APP_WINDOW !== '0') {
       const url = pathToFileURL(f).href, E = process.env, c = [];
-      const sz = /^\d{3,4}[,x]\d{3,4}$/.test(E.ZINOVA_WINDOW_SIZE || '') ? E.ZINOVA_WINDOW_SIZE.replace('x', ',') : '1600,1000', appArgs = ['--app=' + url, '--window-size=' + sz];   // 窓の大きさ(横,縦)。ZINOVA_WINDOW_SIZE=1800,1000 のように変えられます。画面より大きいときは、自動で収まります
+      // 窓の大きさは、ブラウザが前回の大きさを覚えているので、指定しない(毎回決めた大きさに戻らないように)。固定したいときだけ、環境変数 ZINOVA_WINDOW_SIZE=1600,1000 のように「横,縦」で指定する
+      const sz = /^\d{3,4}[,x]\d{3,4}$/.test(E.ZINOVA_WINDOW_SIZE || '') ? E.ZINOVA_WINDOW_SIZE.replace('x', ',') : '', appArgs = sz ? ['--app=' + url, '--window-size=' + sz] : ['--app=' + url];
+      // 使うブラウザ: 環境変数 ZINOVA_BROWSER か、同じフォルダの browser.txt に「brave」「chrome」「edge」(または exe のパス)と書くと、それを使う。なければ Chrome → Edge → Brave の順
+      let want = String(E.ZINOVA_BROWSER || '').trim();
+      if (!want) { try { want = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'browser.txt'), 'utf8').split(/\r?\n/)[0].trim(); } catch { /* なし */ } }
+      const lw = want.toLowerCase(), pf = [E.ProgramFiles, E['ProgramFiles(x86)'], E.LOCALAPPDATA].filter(Boolean);
+      const W = {
+        chrome: pf.map((b) => path.join(b, 'Google', 'Chrome', 'Application', 'chrome.exe')),
+        edge: [E['ProgramFiles(x86)'], E.ProgramFiles].filter(Boolean).map((b) => path.join(b, 'Microsoft', 'Edge', 'Application', 'msedge.exe')),
+        brave: pf.map((b) => path.join(b, 'BraveSoftware', 'Brave-Browser', 'Application', 'brave.exe')),
+      }, M = { chrome: 'Google Chrome', edge: 'Microsoft Edge', brave: 'Brave Browser' };
+      const order = W[lw] ? [lw, 'chrome', 'edge', 'brave'] : ['chrome', 'edge', 'brave'];
       if (process.platform === 'win32') {
-        for (const b of [E.ProgramFiles, E['ProgramFiles(x86)'], E.LOCALAPPDATA]) if (b) c.push(path.join(b, 'Google', 'Chrome', 'Application', 'chrome.exe'));
-        for (const b of [E['ProgramFiles(x86)'], E.ProgramFiles]) if (b) c.push(path.join(b, 'Microsoft', 'Edge', 'Application', 'msedge.exe'));
+        if (want && !W[lw] && /\.exe$/i.test(want) && existsSync(want)) c.push(want);
+        for (const n of order) c.push(...W[n]);
         const exe = c.find((x) => existsSync(x));
         if (exe) { const k = spawn(exe, appArgs, { stdio: 'ignore', detached: true }); k.on('error', plain); k.unref(); return 'app'; }
       } else if (process.platform === 'darwin') {
-        for (const n of ['Google Chrome', 'Microsoft Edge']) if (existsSync(`/Applications/${n}.app`)) {
+        for (const n of order.map((x) => M[x])) if (existsSync(`/Applications/${n}.app`)) {
           const k = spawn('open', ['-na', n, '--args', ...appArgs], { stdio: 'ignore', detached: true }); k.on('error', plain); k.unref(); return 'app';
         }
       }
@@ -56,7 +67,12 @@ function openGiftPage(f, onErr) {
 // 「--open-page」: 中継は起動せず、ページだけを開いて終わります(ZINOVA.vbs / start-windows.bat が、すでに動いているときに使います)
 if (ARGS.includes('--open-page')) {
   const f = path.join(path.dirname(fileURLToPath(import.meta.url)), 'gift-live.html');
-  if (existsSync(f)) openGiftPage(f, () => {});
+  let n = 0;
+  try {   // すでに開いているなら、開かない
+    const r = await new Promise((ok, ng) => { const q = httpRequest({ host: '127.0.0.1', port: PORT, path: '/__pages', timeout: 1500 }, (rs) => { let b = ''; rs.on('data', (d) => (b += d)); rs.on('end', () => ok(b)); }); q.on('error', ng); q.on('timeout', () => { q.destroy(); ng(new Error('timeout')); }); q.end(); });
+    n = Number(JSON.parse(r).n) || 0;
+  } catch { /* 聞けなかったら、開く */ }
+  if (n === 0 && existsSync(f)) openGiftPage(f, () => {});
   setTimeout(() => process.exit(0), 600);
   await new Promise(() => {});
 }
@@ -682,6 +698,12 @@ function httpHandler(req, res) {
   try {
     const u = new URL(req.url || '/', 'http://localhost');
     if (u.pathname === '/v' || u.pathname.startsWith('/v/')) { serveVideo(req, res, u); return; }
+    if (u.pathname === '/__pages') {   // いま、ページ(窓)が開いているか(自分のPCからだけ答える)。ページを2つ開かないために使う
+      const ra = String(req.socket.remoteAddress || '');
+      if (ra === '127.0.0.1' || ra === '::1' || ra === '::ffff:127.0.0.1') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify({ n: pageCount() })); }
+      else { res.writeHead(403); res.end(); }
+      return;
+    }
     if (u.pathname === '/gtadeath') {   // GTAのスクリプトが「プレイヤーが死んだ」と知らせてくる(自分のPCからだけ)。つながっているページへ中継する
       const ra = String(req.socket.remoteAddress || '');
       const okLocal = ra === '127.0.0.1' || ra === '::1' || ra === '::ffff:127.0.0.1';
@@ -822,6 +844,13 @@ wss.on('listening', () => {
 let pageOpened = false;
 function openPage() {
   if (pageOpened) return; pageOpened = true;   // 'listening' が2回通知されても、ページは1回だけ開く
+  // すでにページ(窓)が開いているなら、もう1つは開かない(開きっぱなしの窓は、中継を起動し直すと、数秒で自動でつながり直す)
+  setTimeout(() => {
+    if (pageCount() > 0) { log('すでにページが開いているため、もう1つは開きません'); return; }
+    openPageNow();
+  }, 3500);
+}
+function openPageNow() {
   const f = path.join(path.dirname(fileURLToPath(import.meta.url)), 'gift-live.html');
   if (!existsSync(f)) { log('gift-live.html が同じフォルダにないため、ページは開きません'); return; }
   try {
@@ -867,6 +896,14 @@ let TMST = null;   // いまのタイマー(ページから送られてきた状
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const STORE_DIR = path.join(HERE, 'store');
 const STORE_JS = path.join(HERE, 'relay-store.js');
+// この store の目印(store を作り直したり、別のPCへ移したりしない限り、ずっと同じ)。ページは、この目印が前と同じブラウザのときだけ、ブラウザに残っている古い設定を使う(古い設定が store を上書きしないように)
+const STORE_SID = (() => {
+  const f = path.join(STORE_DIR, '.sid');
+  try { const v = readFileSync(f, 'utf8').trim(); if (/^[A-Za-z0-9]{8,64}$/.test(v)) return v; } catch { /* なし */ }
+  const v = randomBytes(12).toString('hex');
+  try { mkdirSync(STORE_DIR, { recursive: true }); writeFileSync(f, v, 'utf8'); } catch { /* なし */ }
+  return v;
+})();
 const STORE_SKIP = new Set(['relayCode', 'ovKey', 'mcPw']);   // 秘密のものは、書かない
 const STORE = new Map();
 const STORE_GROUPS = ['presets', 'images_index', 'settings'];
@@ -917,7 +954,7 @@ function storeWriteJs() {
   try {
     const o = {}; for (const [k, v] of STORE) o[k] = v;
     const tmp = STORE_JS + '.tmp';
-    writeFileSync(tmp, `window.RELAY_STORE=${JSON.stringify(o)};\n`, 'utf8'); renameSync(tmp, STORE_JS);
+    writeFileSync(tmp, `window.RELAY_STORE_ID=${JSON.stringify(STORE_SID)};window.RELAY_STORE=${JSON.stringify(o)};\n`, 'utf8'); renameSync(tmp, STORE_JS);
   } catch (e) { log(`保存データの書き出しに失敗しました: ${e?.message || e}`); }
 }
 let storeJsT = null;
@@ -1057,6 +1094,7 @@ wss.on('connection', (ws, req) => {
     else if (m.type === 'autoConn') { AUTO = m.on !== false; log(`自動接続: ${AUTO ? 'オン' : 'オフ'}`); if (AUTO) for (const rm of rooms.values()) if (!rm.starting && rm.status?.state !== 'connected' && rm.clients.size) scheduleRetry(rm); }
     else if (m.type === 'storeSet' || m.type === 'storeDel') {   // ページの保存データ(1件)を、store フォルダに書く/消す
       if (!codeOk(String(m.code || ''))) return;
+      if (m.sid !== STORE_SID) { if (!storeOk.warned) { storeOk.warned = true; log('古い画面(または別のブラウザ)から保存データが送られてきたため、受け付けませんでした。ページを開き直してください'); } return; }   // 前の版のページや、別の store を使っていたブラウザからは、保存データを受け付けない(古い内容で上書きされるのを防ぐ)
       const k = m.key;
       if (!storeOk(k)) return;
       try {

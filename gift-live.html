@@ -24,11 +24,15 @@
   if(window.parent&&window.parent!==window){try{if(window.parent.__zst){Object.defineProperty(window,'localStorage',{get:function(){return window.parent.localStorage},configurable:true});return}}catch(e){}}   /* 画面のプレビュー(枠の中)は、親の保存先を使う */
   if(typeof window.RELAY_STORE!=='object'||!window.RELAY_STORE)return;
   if(/(^|[#&])ov=/.test(location.hash))return;
-  var SKIP={relayCode:1,ovKey:1,mcPw:1,zstDirty:1,zstDel:1},BIG=150000,MEM=new Map(),DIRTY=new Set(),SENT={},lastWs=null,S=window.RELAY_STORE;
+  var SKIP={relayCode:1,ovKey:1,mcPw:1,zstDirty:1,zstDel:1,zstSid:1},BIG=150000,MEM=new Map(),DIRTY=new Set(),SENT={},lastWs=null,S=window.RELAY_STORE;
   Object.keys(S).forEach(function(k){MEM.set(k,String(S[k]))});
+  /* 古いブラウザの保存データ(別のブラウザ・窓で前に使ったときの残り)が、中継の保存データ(store)を古い内容で上書きしないようにする。このブラウザが、この store を前に使っていたと確認できたときだけ、ブラウザ側の「まだ送っていない分」を使う */
+  var SID=String(window.RELAY_STORE_ID||''),TRUST=false,EMPTY=Object.keys(S).length===0;try{TRUST=!!SID&&real.getItem('zstSid')===SID}catch(e){}
   var dl=[],DEL=new Set();try{dl=JSON.parse(real.getItem('zstDirty')||'[]')||[]}catch(e){}try{JSON.parse(real.getItem('zstDel')||'[]').forEach(function(k){DEL.add(k)})}catch(e){}
+  if(!TRUST){dl=[];DEL.clear()}
   dl.forEach(function(k){if(typeof k!=='string')return;var v=real.getItem(k);if(v!==null){MEM.set(k,v);DIRTY.add(k)}else if(DEL.has(k)){MEM.delete(k);DIRTY.add(k)}});   /* ブラウザに置いていない大きいデータを「消した」と取り違えない(消したものだけ消す) */   /* 中継につながらないうちに変えた分は、そちらを優先する */
-  try{for(var i=0;i<real.length;i++){var k0=real.key(i);if(!SKIP[k0]&&!MEM.has(k0)){MEM.set(k0,real.getItem(k0));DIRTY.add(k0)}}}catch(e){}   /* いままでブラウザに入っていた分は、中継に移す */
+  try{if(TRUST||EMPTY)for(var i=0;i<real.length;i++){var k0=real.key(i);if(!SKIP[k0]&&!MEM.has(k0)){MEM.set(k0,real.getItem(k0));DIRTY.add(k0)}}}catch(e){}   /* いままでブラウザに入っていた分は、中継に移す */
+  try{if(SID)real.setItem('zstSid',SID)}catch(e){}
   var dsave=function(){try{real.setItem('zstDirty',JSON.stringify(Array.from(DIRTY)));real.setItem('zstDel',JSON.stringify(Array.from(DEL)))}catch(e){}};dsave();
   var up=function(){var ws=(typeof tk!=='undefined')&&tk&&tk.ws;return !!(ws&&ws.readyState===1&&String(window.RELAY_CODE||'').trim())};
   var keysAll=function(){var a=Array.from(MEM.keys());try{for(var i=0;i<real.length;i++){var k=real.key(i);if(SKIP[k]&&a.indexOf(k)<0)a.push(k)}}catch(e){}return a};
@@ -51,7 +55,7 @@
     DIRTY.forEach(function(k){
       if(n>=40)return;var v=MEM.has(k)?MEM.get(k):null,m=v===null?'\u0000del':v;if(SENT[k]===m)return;
       SENT[k]=m;n++;
-      try{ws.send(JSON.stringify(v===null?{type:'storeDel',code:code,key:k}:{type:'storeSet',code:code,key:k,value:v}))}catch(e){delete SENT[k]}
+      try{ws.send(JSON.stringify(v===null?{type:'storeDel',code:code,sid:SID,key:k}:{type:'storeSet',code:code,sid:SID,key:k,value:v}))}catch(e){delete SENT[k]}
     });
   };
   setInterval(flush,1000);window.addEventListener('pagehide',flush);
@@ -254,7 +258,7 @@ dialog#sndDlg{border:1px solid var(--line);border-radius:16px;background:var(--c
 /* ガチャ番号とレアリティの部品は、小さく、同じ大きさにそろえる(一覧・変更画面とも) */
 .tchip .cgw .gnb,.tchip .cgw .rsel,#trgBody .mcrow .gnw .gnb,#trgBody .mcrow .rsel,.gnw .gnb{box-sizing:border-box;height:30px;min-height:0;min-width:56px;width:56px;margin:0;padding:0 6px!important;font:inherit;font-size:13px!important;font-weight:700;line-height:1;border-radius:8px;text-align:center;text-align-last:center;display:inline-flex;align-items:center;justify-content:center}
 .tchip .cgw .rsel,#trgBody .mcrow .rsel{display:inline-block;-webkit-appearance:none;appearance:none;padding:0 4px!important}
-.tchip .cgw{gap:6px}.rsel{border-radius:8px;border:1px solid var(--line);font:inherit;font-size:15px;padding:5px 4px}.tchip .cgw input{width:62px;font:inherit;font-size:16px;padding:5px 6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--tx)}.tchip .cgw select{width:66px;font:inherit;font-size:15px;padding:5px 4px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--tx)}#cfg:empty{display:none}
+/* 画面が狭いとき、行の右端のアイコンがはみ出さないように、幅が決まっている部分を縮められるようにする */:is(#mcrules,#cfg) .tchip{min-width:0}:is(#mcrules,#cfg) .tchip .tm1{flex:0 1 auto!important;min-width:0}:is(#mcrules,#cfg) .tchip .tm1 .tn{flex:0 1 92px;min-width:28px}:is(#mcrules,#cfg) .tchip .tm1 .tv{flex:0 1 108px;min-width:28px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}:is(#mcrules,#cfg) .tchip .cgw{flex:0 1 150px;min-width:118px;margin-right:12px}:is(#mcrules,#cfg) .tchip .cgw:empty{display:none}.tchip .cgw{gap:6px}.rsel{border-radius:8px;border:1px solid var(--line);font:inherit;font-size:15px;padding:5px 4px}.tchip .cgw input{width:62px;font:inherit;font-size:16px;padding:5px 6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--tx)}.tchip .cgw select{width:66px;font:inherit;font-size:15px;padding:5px 4px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--tx)}#cfg:empty{display:none}
 .tchip.sq:not([data-k^="s:"]){background:color-mix(in srgb,var(--bg) 35%,var(--card,#fff))}   /* ガチャ以外のトリガーは背景を薄くして、ガチャを見分けやすくする */
 .tchip.sq,.tchip.sq:hover{border-radius:0!important;border:0;border-left:10px solid var(--c,var(--ac))}.tchip.sq .tm,.tchip.sq .tx{border-radius:0}
 .ichip{display:inline-flex;align-items:center;gap:4px;padding:3px 6px;border:1px solid var(--line);border-radius:8px;font-size:12px;color:var(--tx);background:var(--bg)}
@@ -477,14 +481,14 @@ iframe.pvld{background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://
 #left{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;min-width:0}
 #nav{display:flex;flex-wrap:wrap;gap:4px;margin:-8px 0 -1px;position:relative;z-index:1}#nav button{border-radius:10px 10px 0 0!important;border-bottom-color:transparent}#panels>section.on>.card:first-child,#panels>section.on:not(.gsplit){border-top-left-radius:0}
 #nav button{display:flex;align-items:center;justify-content:center;white-space:nowrap;padding:5px 16px;border-radius:10px;font-size:14px;background:var(--card)}
-#nav button.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+#nav button.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}/* 幅がせまくても、タブを1段に収める(入りきらないときは、横にスクロール) */#nav{flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;gap:3px}#nav::-webkit-scrollbar{display:none}#nav button{flex:0 0 auto}@media (max-width:1420px){#nav button{flex:0 1 auto;min-width:0;padding:5px clamp(5px,.9vw,16px);font-size:clamp(11px,1.05vw,14px)}}
 #panels{min-width:0}
 #panels>section{display:none}
 #panels>section.on{display:block}
 #panels>section.gsplit.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:14px;align-items:start}#panels>section.gsplit>.card{margin:0;min-width:0}@media(max-width:1100px){#panels>section.gsplit.on{grid-template-columns:1fr}}
 #ovtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,340px);gap:14px;align-items:start;width:100%;margin:0 0 14px}#ovtop>section{margin:0;width:100%;box-sizing:border-box;min-width:0}#ovtop #stage{height:300px}#ovrc .btns{margin-top:6px!important}#ovrc .btns button{padding:5px 12px;font-size:13px}#ovrc #vis{grid-template-columns:repeat(2,minmax(0,1fr))}#ovrc{display:flex;flex-direction:column;gap:12px;min-width:0;align-self:stretch;height:0;min-height:100%;overflow:visible}   /* 右の列は、左(プレビュー)の高さに合わせる。はみ出した分は列の中でスクロールし、下のトリガープリセットの位置を動かさない */#ovrc>section{margin:0}.sfxrow.cmp .up{display:none!important}.mxbadge{font-size:13px;font-weight:800;margin-left:4px;vertical-align:sub;line-height:1;-webkit-text-stroke:0;pointer-events:none}#ovrc{position:relative;z-index:3}
 @media(max-width:960px){#ovtop{grid-template-columns:1fr}}
-#prev{position:static;display:grid;gap:14px;max-height:none;overflow:visible}
+#prev{position:static;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-height:none;overflow:visible}#prev>*{min-width:0;box-sizing:border-box}
 @media(max-width:960px){
   #app{grid-template-columns:1fr}
   #prev{position:static;max-height:none;order:-1}
@@ -509,11 +513,17 @@ html:not(.ov) #likesCard{display:none!important}   /* 画面には出さず、�
 html.ov .ovlikes{right:12px;top:420px}
 html.ov .gbx{display:grid;grid-template-columns:auto 1fr;align-items:end;column-gap:14px}html.ov .gbx>.top{grid-column:1;grid-row:1}html.ov .gbx>.bar{grid-column:1/-1;grid-row:2}html.ov .gbx>.sub[id$=gtxt]{grid-column:2;grid-row:1;text-align:left;margin:0;white-space:nowrap}
 html.ov .ovrank{background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important}html.ov .ovrank h2{display:none}html.ov .ovrank table{width:100%;border-collapse:collapse}html.ov .ovrank td.lkcell{padding:0;border:0}
+/* 画面のコイン数ランキングも、配信画面と同じ並び(アイコンの横にコイン+数字、その上に名前) */
+td.lkcell{padding:0;border:0}
+.lkrow{display:flex;align-items:center;gap:12px;padding:9px 12px;margin:0 0 8px;border-radius:15px;border:2px solid #3a3a3a;background:rgba(24,24,24,.72);color:#fff;box-sizing:border-box}
+.lkrow.lk1{border-color:#f2c318;background:rgba(112,96,28,.72)}.lkrow.lk2{border-color:#6f8fd6;background:rgba(40,68,116,.72)}.lkrow.lk3{border-color:#c9772a;background:rgba(104,58,22,.72)}
+.lkrow .gav{border:2px solid #fff;box-shadow:none;width:48px;height:48px;border-radius:50%;flex:none;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;font-size:20px;background:#555;overflow:hidden}.lkrow .lkph{background:#5a5a5a;border-color:#fff}.lkrow .lkph svg{fill:#d0d0d0}
+.lkt{min-width:0;display:grid;gap:2px}.lkn{font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000}.lkrow{position:relative;min-height:89px}.lkrow .lkn{position:absolute;left:72px;right:12px;top:3px;font-size:15px}.lkc{font-size:38px;line-height:1.05;font-weight:900;display:flex;align-items:center;gap:3px}.lkrow .lkh{color:#ff2d3a}.lkrow.lke .lkn{color:#fff}.lkrow,.lkrow *{opacity:1}
 html.ov .lkrow{display:flex;align-items:center;gap:12px;padding:9px 12px;margin:0 0 8px;border-radius:15px;border:2px solid #3a3a3a;background:rgba(24,24,24,.72);color:#fff;box-sizing:border-box}
 html.ov .lkrow.lk1{border-color:#f2c318;background:rgba(112,96,28,.72)}html.ov .lkrow.lk2{border-color:#6f8fd6;background:rgba(40,68,116,.72)}html.ov .lkrow.lk3{border-color:#c9772a;background:rgba(104,58,22,.72)}
 html.ov .lkrow .gav{border:2px solid #fff;box-shadow:none;width:48px;height:48px;border-radius:50%;flex:none;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;font-size:20px;background:#555;overflow:hidden}html.ov .lkrow .lkph{background:#5a5a5a;border-color:#fff}html.ov .lkrow .lkph svg{fill:#d0d0d0}
 html.ov .lkt{min-width:0;display:grid;gap:2px}html.ov .lkn{font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000}html.ov .lkrow{position:relative;min-height:89px}html.ov .lkrow .lkn{position:absolute;left:72px;right:12px;top:3px;font-size:15px}html.ov .lkc{font-size:38px;line-height:1.05;font-weight:900;display:flex;align-items:center;gap:3px}html.ov .lkrow .lkh{color:#ff2d3a}html.ov .lkrow.lke .lkn{color:#fff}html.ov .lkrow,html.ov .lkrow *{opacity:1}
-.lkh{font-style:normal;color:#e5242b;margin-left:3px}.lkco{display:inline-flex;align-items:center}.lkco svg{display:block}.lkco{color:inherit;font-size:.8em}
+.lkh{font-style:normal;color:#e5242b;margin-left:3px}.lkco{display:inline-flex;align-items:center}.lkco svg{display:block}.lkco{color:inherit;font-size:.8em}html:not(.ov) .lkrow{padding:5px 9px;gap:8px;margin:0 0 5px;border-radius:10px;min-height:50px}html:not(.ov) .lkrow .gav{width:30px;height:30px}html:not(.ov) .lkrow .lkn{left:46px;right:9px;top:1px;font-size:10px}html:not(.ov) .lkc{font-size:19px;flex-direction:row-reverse;justify-content:flex-end;gap:5px}html:not(.ov) .lkrow .lkco{font-size:.7em;margin:0}html:not(.ov) .lkrow .lkco svg{width:18px;height:18px}html:not(.ov) .lkrow .lkt{padding-top:0;align-self:center}html:not(.ov) .lkc{line-height:1}html.ov .lkrow{padding:5px 9px;gap:8px;margin:0 0 5px;border-radius:10px;min-height:50px}html.ov .lkrow .gav{width:30px;height:30px}html.ov .lkrow .lkn{left:46px;right:9px;top:1px;font-size:10px}html.ov .lkc{font-size:19px;gap:5px}html.ov .lkc:has(.lkco){flex-direction:row-reverse;justify-content:flex-end}html.ov .lkrow .lkco{font-size:.7em;margin:0}html.ov .lkrow .lkco svg{width:18px;height:18px}html.ov .lkrow .lkt{padding-top:0;align-self:center}html.ov .lkc{line-height:1}
 
 html.ov .ovlog{left:12px;width:270px}
 html.ov #ovroot .sub{color:#fffc}
@@ -674,7 +684,7 @@ html.ov #ovroot>.sbar{position:absolute;left:50%;bottom:12px;transform:translate
 .ovgt.ovsolo{left:0;top:0}
 .ovgt.instage{right:auto;left:10px;top:10px;max-width:calc(60% / .6);zoom:.6;max-height:calc((100% - 20px) / .6);overflow:auto;scrollbar-width:thin;z-index:5}
 html.ov .ovgt.instage{zoom:1;max-height:none;overflow:visible;left:50%;transform:translateX(-50%);max-width:calc(100% - 580px);top:12px}   /* 配信画面では、ギフトログ(左)とランキング(右)の間に置く */
-html.ov .ovgoal.ovlg:not(.ovsolo){bottom:100px}html.ov .ovgoal.ovsolo{left:16px;right:16px;top:50%;bottom:auto;transform:translateY(-50%)}
+html.ov .ovgoal.ovlg:not(.ovsolo){bottom:100px}html.ov .ovgoal.ovsolo{left:16px;right:16px;top:50%;bottom:auto;transform:translateY(-50%);margin:0!important}
 html.ov .ovrank.ovsolo,html.ov .ovlikes.ovsolo,html.ov .ovlog.ovsolo{left:12px;right:12px;top:12px;width:auto}
 html.ov .ovlog.ovsolo #log{max-height:none}
 .gi{width:1.3em;height:1.3em;vertical-align:-.25em;object-fit:contain}
@@ -5745,6 +5755,21 @@ render();
   // 確率設定は、トリガー設定の右(表示設定と同じ列)に置く
   const rarCard=$('rar').closest('section');
   const gsCardEl=$('gsCard');
+// アプリ表示(タブなしの専用窓)のときだけ、窓の大きさと位置を覚えて、次に開いたときに戻す(ブラウザ任せだと、覚えてくれないことがあるため)
+(()=>{try{
+  if(window.parent!==window||window.obsstudio||/(^|[#&])ov=/.test(location.hash))return;
+  if(!(window.locationbar&&window.locationbar.visible===false))return;   // ふつうのタブ(アドレスバーがある窓)は、さわらない
+  const KEY='winGeo';let t=0,ready=false;
+  const read=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||'null');return o&&o.w>=500&&o.h>=400?o:null}catch(e){return null}};
+  let last='';const now=()=>{try{const w=window.outerWidth,h=window.outerHeight;if(w>=500&&h>=400){const v=JSON.stringify({w,h,x:window.screenX,y:window.screenY});if(v!==last){last=v;localStorage.setItem(KEY,v)}}}catch(e){}};
+  const save=()=>{if(!ready)return;clearTimeout(t);t=setTimeout(now,700)};
+  const g=read();
+  if(g){const sw=screen.availWidth||g.w,sh=screen.availHeight||g.h,w=Math.min(g.w,sw),h=Math.min(g.h,sh);
+    try{window.resizeTo(w,h);const x=Math.max(0,Math.min(g.x||0,sw-w)),y=Math.max(0,Math.min(g.y||0,sh-h));window.moveTo(x,y)}catch(e){}}
+  setTimeout(()=>{ready=true},1500);   // 起動直後の大きさの変化は、覚えない
+  window.addEventListener('resize',save);window.addEventListener('beforeunload',()=>{if(ready)now()});
+  setInterval(()=>{if(ready)save()},5000);   // 位置だけ動かしたときのため(resize は動かない)
+}catch(e){}})();
 // フォローのアイコン(👤)は、どこに出ても緑色にする(絵文字を、緑の人影にする)
 (()=>{const E='\u{1F464}',wrap=n=>{if(n.nodeType===3){if(n.nodeValue.includes(E)&&!(n.parentNode&&n.parentNode.classList&&n.parentNode.classList.contains('fgr'))){const f=document.createDocumentFragment();n.nodeValue.split(E).forEach((t,i)=>{if(i){const sp=document.createElement('span');sp.className='fgr';sp.textContent=E;f.append(sp)}if(t)f.append(document.createTextNode(t))});n.parentNode&&n.parentNode.replaceChild(f,n)}}else if(n.nodeType===1&&!/^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION|TITLE)$/.test(n.tagName)){[...n.childNodes].forEach(wrap)}};
   const go=()=>{wrap(document.body);new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(wrap)}).observe(document.body,{childList:true,subtree:true})};
