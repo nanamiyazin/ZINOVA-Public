@@ -296,7 +296,7 @@ function onChatEv(room, data) {   // コメント: ページへ流す(「決め�
     seen.add(mid);
     if (seen.size > 300) seen.delete(seen.values().next().value);
   }
-  broadcast(room, { type: 'comment', uniqueId: String(data?.uniqueId ?? ''), nickname: String(data?.nickname ?? data?.uniqueId ?? '?'), text });
+  broadcast(room, { type: 'comment', uniqueId: String(data?.uniqueId ?? ''), nickname: String(data?.nickname ?? data?.uniqueId ?? '?'), text, follow: Math.max(0, Number(data?.followRole ?? data?.followInfo?.followStatus ?? (data?.isFollower ? 1 : 0)) || 0), mod: !!(data?.isModerator), sub: !!(data?.isSubscriber) });   // follow: 0=フォローしていない / 1=フォロワー / 2=相互フォロー(読み上げの「フォロワー」用)
 }
 function onFollowEv(room, data) {   // 新規フォロワー: ステータスバーの人数を増やす
   broadcast(room, { type: 'follow', uniqueId: String(data?.uniqueId ?? ''), nickname: String(data?.nickname ?? data?.uniqueId ?? '?'), avatar: avatarOf(data) });
@@ -336,6 +336,10 @@ function startTikfinity(room) {
     seen.set(ev, n);
     if (n <= 3) log(`[@${room.id}] TikFinity 受信(${ev || '種類なし'} ${n}件目): ${raw.slice(0, 300)}`);
     if (!d || typeof d !== 'object') return;
+    if (ev === 'livestatuschange') {   // TikFinityが「TikTokの配信につながっているか」を知らせてくるイベント(isLive が true/false)
+      if (typeof d.isLive === 'boolean') { room.tfLive = d.isLive; broadcast(room, { type: 'tfLive', isLive: d.isLive }); }   // 画面の文言は変えず、経過時間のカウントだけに使う
+      return;
+    }
     if (ev.includes('gift')) {
       // 名前の付け方が違っても読めるように、よくある別名を補う
       const u = d.user || {};
@@ -1072,6 +1076,7 @@ wss.on('connection', (ws, req) => {
     ws._room = room;
     log(`  ページがつながりました(${room.src === 'tikfinity' ? 'TikFinity経由' : '直接'} / このルームのページ: ${room.clients.size}台)`);
     if (room.status) send(ws, room.status);
+    if (typeof room.tfLive === 'boolean') send(ws, { type: 'tfLive', isLive: room.tfLive });
     if (room.gifts.length) send(ws, { type: 'giftList', gifts: room.gifts });
     if (room.likeTotal) send(ws, likeState(room));
   };

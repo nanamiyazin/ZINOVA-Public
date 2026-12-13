@@ -756,7 +756,8 @@ h2.fold:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radi
 .cmdadd{justify-self:end;border:0;background:#1976d2;color:#fff;border-radius:5px;padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer}.cmdadd:disabled{opacity:.5;cursor:default}
 .tghead{display:grid!important;grid-template-columns:84px minmax(0,1fr) auto;grid-template-rows:auto auto;gap:8px 14px!important;align-items:center}.tghead>.tpick{grid-row:1/3;width:84px;height:auto;align-self:stretch}.tghead>.tpick{min-width:84px!important;flex:none!important}.tghead>.tpick img{max-width:78px!important;max-height:78px!important;width:auto;height:auto;object-fit:contain!important}.tghead .tg-nm{grid-column:2;grid-row:1;width:100%;box-sizing:border-box;height:42px}.tghead .tg-act{grid-column:3;grid-row:1;display:flex;gap:8px;align-items:center}.tghead .tg-meta{grid-column:2/4;grid-row:2;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .tghead .tg-meta .gnw{margin-left:auto}   /* ガチャ番号とレアリティは、右側(▶発動の下)に寄せる */#trgBody .tghead .tg-meta label{font-size:15px;flex:0 0 auto}
-@media (max-width:620px){.cmdopt3{grid-template-columns:1fr 1fr}.tghead{grid-template-columns:64px minmax(0,1fr)}.tghead .tg-act{grid-column:1/3;grid-row:3}.tghead .tg-meta{grid-column:1/3;grid-row:2}.tghead>.tpick{width:64px;height:64px;grid-row:1}}
+@media (max-width:99999px){.cmdopt4{grid-template-columns:130px 130px 152px auto;align-items:end}.cmdopt4 .gtack{margin:0;padding-bottom:6px}}
+@media (max-width:620px){.cmdopt3{grid-template-columns:1fr 1fr}.cmdopt4{grid-template-columns:1fr 1fr}.tghead{grid-template-columns:64px minmax(0,1fr)}.tghead .tg-act{grid-column:1/3;grid-row:3}.tghead .tg-meta{grid-column:1/3;grid-row:2}.tghead>.tpick{width:64px;height:64px;grid-row:1}}
 .cmdf select,.hkf select,.cntctl select{font-size:14px!important;font-family:inherit;appearance:none;-webkit-appearance:none;background-color:var(--bg)!important;color:var(--tx)!important;border:1px solid var(--line)!important;border-radius:5px!important;padding:0 32px 0 10px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23999' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;cursor:pointer}.cmdf select:focus,.hkf select:focus,.cntctl select:focus{outline:2px solid var(--ac);outline-offset:-1px}.cmdf select option,.hkf select option,.cntctl select option{background:var(--card);color:var(--tx)}
 html.ov #cntOv{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5vh;color:var(--cfc,#fff);text-shadow:0 2px 8px #000,0 0 3px #000;font-weight:800;text-align:center;overflow:hidden}html.ov #cntOv .ovct{font-size:calc(11vh*var(--cfs,1));font-family:var(--cff,inherit);line-height:1.1}html.ov #cntOv .ovcw{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5vh;padding:5vh 11vh;border-radius:4vh;max-width:98%}html.ov #cntOv .ovci{font-size:calc(70vh*var(--cis,1));line-height:1;height:calc(50vh*var(--cis,1));display:flex;align-items:center;justify-content:center;position:relative;z-index:0;overflow:visible}html.ov #cntOv .ovci img{height:calc(85vh*var(--cis,1));flex:none;width:auto;max-width:95vw;object-fit:contain}html.ov #cntOv .ovct,html.ov #cntOv .ovcn{position:relative;z-index:1}html.ov #cntOv .ovcn{font-size:24vh;font-family:var(--cff,inherit);line-height:1;margin-top:-9vh}
 .cntctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 10px;margin:6px 0}.cntctl label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--sub);min-width:0}.cntctl select,.cntctl input{width:100%;box-sizing:border-box;height:36px;font-size:13px}.cntbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 6px;font-size:13px}.cntbar input{width:90px;height:32px}
@@ -1104,7 +1105,7 @@ const st={total:0,sup:{},likes:{},snd:true,follow:0,t0:Date.now()};
 // 経過時間・カウントダウンの開始時刻は、ページを開き直しても(プリセット変更などで)リセットされないように、ブラウザに覚えておく
 (function(){let t=0;try{const v=+localStorage.getItem('sbT0');if(v>0&&v<=Date.now()&&Date.now()-v<86400000)t=v}catch(e){}   // 配信が始まるまでは 0(動かない)
   Object.defineProperty(st,'t0',{get(){return t},set(v){t=+v||0;try{if(t>0)localStorage.setItem('sbT0',String(t));else localStorage.removeItem('sbT0')}catch(e){}},enumerable:true})})();
-function sbLive(){try{return !!tk.live}catch(e){return false}}   // TikTokの配信につながっているか
+function sbLive(){try{return !!tk.live&&tk.tfLive!==false}catch(e){return false}}   // TikFinity経由のときは、TikFinityが「配信中」と知らせている間だけ   // TikTokの配信につながっているか
 function sbStart(){st.t0=sbLive()?Date.now():0;st._fz=0}   // 配信中なら今から数え始める。まだなら、動かさない
 // ===== ステータスバー(配信時間 / 新規フォロワー / もらったコイン / Win) =====
 // Win数は、あとで追加する機能と連動させる窓口です: window.setWin(いまの数, 目標) / window.addWin(増減) / 中継から {type:'win',n:数,goal:目標} でも更新できます
@@ -2404,7 +2405,8 @@ function tkHandle(d){
   if(d.type==='mcState'||d.type==='mcSrvState'||d.type==='mcSrvLog'||d.type==='mcSrvScan'||d.scope==='mc'){if(window.mcOn)window.mcOn(d);return}
   if(d.type==='steState'){window.STE_ST=d;if(window.steOn)window.steOn(d);return}
   if(d.type==='pavlokState'||d.type==='pavlokResult'){if(window.pvOn)window.pvOn(d);return}
-  if(d.type==='status'){tk.live=d.state==='connected';clearTimeout(tk.chk);tkStatus({connected:'ok',connecting:'wait',error:'err'}[d.state]||'wait',String(d.message||''));if(d.state==='connected'){let seen=0;try{seen=+localStorage.getItem('sbSeen')||0}catch(e){}if(!st.t0||Date.now()-seen>1800000){st.t0=Date.now();st._fz=0}giftAuto()}return}
+  if(d.type==='tfLive'){const was=sbLive();tk.tfLive=d.isLive;if(!was&&sbLive()){let seen=0;try{seen=+localStorage.getItem('sbSeen')||0}catch(e){}if(!st.t0||Date.now()-seen>1800000){st.t0=Date.now();st._fz=0}}return}   // TikFinityが「配信につながった」と知らせたら、その時点から数え始める
+  if(d.type==='status'){tk.live=d.state==='connected';if(d.state!=='connected')tk.tfLive=undefined;clearTimeout(tk.chk);tkStatus({connected:'ok',connecting:'wait',error:'err'}[d.state]||'wait',String(d.message||''));if(d.state==='connected'){let seen=0;try{seen=+localStorage.getItem('sbSeen')||0}catch(e){}if(sbLive()&&(!st.t0||Date.now()-seen>1800000)){st.t0=Date.now();st._fz=0}giftAuto()}return}
   if(d.type==='giftList'){const n=mergeGifts(d.gifts);const m=$('gfmsg');if(m)m.textContent=`ギフト一覧 ${Array.isArray(d.gifts)?d.gifts.length:0} 件を反映しました(新しく追加: ${n} 件・${new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})})`;return}
   if(d.type==='ovSaved'){if(window.ovOnSaved)window.ovOnSaved(d);return}
   if(d.type==='pageNew'){   // 中継が、ページを新しい版に入れ替えた: 中継から開いているページなら、自動で読み込み直す(同じ版では、1回だけ)
@@ -2421,7 +2423,7 @@ function tkHandle(d){
   if(t==='vid'){if(window.__ovVid&&d.vid&&d.vid.src)vidPlay(cleanVid(d.vid));return}
   if(d.type==='gtaLog'){if(window.gtaLogRecv)window.gtaLogRecv(d);return}
   if(t==='monVid'){if(!d.ok&&!window.__ovVid&&d.vid&&d.vid.src)vidPlay(cleanVid(d.vid),true);return}   // 中継がモニターに映せなかったとき、代わりにこのページで流す
-  if(t==='comment'){try{tvComment(d.text,d.uniqueId,d.nickname)}catch(e){}try{if(window.mcComment)window.mcComment(d.nickname||d.uniqueId,d.text,d.uniqueId)}catch(e){}return}
+  if(t==='comment'){try{tvComment(d.text,d.uniqueId,d.nickname)}catch(e){}try{if(window.mcComment)window.mcComment(d.nickname||d.uniqueId,d.text,d.uniqueId)}catch(e){}try{if(window.ttsSpeak)window.ttsSpeak(d.nickname||d.uniqueId,d.text,d.uniqueId,d.follow,d.mod,d.sub)}catch(e){}return}
   if(t==='follow'){tvFollow(d.nickname||d.uniqueId);avaSet(d.nickname||d.uniqueId,d.avatar);st.follow++;sbUpdate();try{if(window.mcFollow)window.mcFollow(d.nickname||d.uniqueId)}catch(e){}return}
   if(t==='timer'){if(window.ovTimer)window.ovTimer(d);return}
   if(t==='mul'){if(window.ovMul)window.ovMul(d);return}
@@ -4796,7 +4798,7 @@ render();
   const gtaLabel=t=>{const [c,v]=gtaSplit(t);const e=gtaEv(c);return e?`${e[1]} ${e[2]}${v?' '+v:''}`:t};
   const MC={host:'127.0.0.1',port:25575,gap:250,rules:{},rar:{},cust:[],save:false};
   try{Object.assign(MC,JSON.parse(localStorage.getItem('mcCfg')||'{}')||{})}catch(e){}
-  MC.ord=Array.isArray(MC.ord)?MC.ord.map(String).slice(0,300):[];MC.rules=MC.rules&&typeof MC.rules==='object'?MC.rules:{};MC.cust=Array.isArray(MC.cust)?MC.cust.filter(c=>c&&typeof c==='object').slice(0,50).map(c=>({id:String(c.id||Math.random().toString(36).slice(2,8)),n:String(c.n||'カスタム').slice(0,20),cmds:String(c.cmds||'').slice(0,2000),on:c.on!==false,kind:(c.kind==='likeP'||c.kind==='likeT'||c.kind==='follow'||c.kind==='comment')?c.kind:'',word:String(c.word||'').slice(0,100),who:(Array.isArray(c.who)&&cleanWho(c.who).length)?cleanWho(c.who):undefined,cd:Math.max(0,Math.min(3600,Math.floor(c.cd===undefined?3:(+c.cd||0)))),cost:(+c.cost>0)?Math.min(1000000000,Math.floor(+c.cost)):undefined,coinOn:typeof c.coinOn==='boolean'?c.coinOn:undefined,th:Math.max(1,Math.min(1000000,Math.floor(+c.th||100))),gacha:!!c.gacha,gthide:c.gthide?true:undefined,mulStart:c.mulStart?true:undefined,win:+c.win?Math.max(-99999,Math.min(99999,Math.round(+c.win)||0)):undefined,winOff:c.winOff?true:undefined,mulOn:c.mulOn?true:undefined,mul:+c.mul?mulClamp(c.mul):undefined,mulSec:+c.mulSec?mulSecClamp(c.mulSec):undefined,rar:c.rar,gcmds:String(c.gcmds||'').slice(0,2000),vid:(c.vid&&typeof c.vid==='object')?cleanVid(c.vid):undefined,hkOn:c.hkOn?true:undefined,hk:typeof c.hk==='string'&&c.hk?c.hk.slice(0,40):undefined,hks:Array.isArray(c.hks)?c.hks.slice(0,10).map(cleanHks):undefined,img:typeof c.img==='string'?c.img.slice(0,300000):'',blocks:Array.isArray(c.blocks)?c.blocks.slice(0,30).map(x=>String(x).slice(0,2000)):undefined,cm:c.cm==='rand'?'rand':'all',dly:+c.dly>0?Math.min(60000,Math.round(+c.dly)):undefined,gmul:c.gmul?true:undefined,bev:Array.isArray(c.bev)?c.bev.slice(0,30).map(x=>String(x||'').slice(0,80)):undefined,rep:Math.max(1,Math.min(20,Math.floor(+c.rep||1))),rgap:Math.max(0,Math.min(60000,Math.floor(+c.rgap>=0&&c.rgap!==undefined?+c.rgap:500))),gn:clampGn(c.gn||1),gns:Array.isArray(c.gns)?c.gns.map(clampGn):undefined,e:String(c.e||'✨').slice(0,4)})):[];MC.rar=MC.rar&&typeof MC.rar==='object'?MC.rar:{};
+  MC.ord=Array.isArray(MC.ord)?MC.ord.map(String).slice(0,300):[];MC.rules=MC.rules&&typeof MC.rules==='object'?MC.rules:{};MC.cust=Array.isArray(MC.cust)?MC.cust.filter(c=>c&&typeof c==='object').slice(0,50).map(c=>({id:String(c.id||Math.random().toString(36).slice(2,8)),n:String(c.n||'カスタム').slice(0,20),cmds:String(c.cmds||'').slice(0,2000),on:c.on!==false,kind:(c.kind==='likeP'||c.kind==='likeT'||c.kind==='follow'||c.kind==='comment')?c.kind:'',word:String(c.word||'').slice(0,100),who:(Array.isArray(c.who)&&cleanWho(c.who).length)?cleanWho(c.who):undefined,cd:Math.max(0,Math.min(3600,Math.floor(c.cd===undefined?3:(+c.cd||0)))),cost:(+c.cost>0)?Math.min(1000000000,Math.floor(+c.cost)):undefined,coinOn:typeof c.coinOn==='boolean'?c.coinOn:undefined,th:Math.max(1,Math.min(1000000,Math.floor(+c.th||100))),gacha:!!c.gacha,gthide:c.gthide?true:undefined,mulStart:c.mulStart?true:undefined,win:+c.win?Math.max(-99999,Math.min(99999,Math.round(+c.win)||0)):undefined,winOff:c.winOff?true:undefined,mulOn:c.mulOn?true:undefined,mul:+c.mul?mulClamp(c.mul):undefined,mulSec:+c.mulSec?mulSecClamp(c.mulSec):undefined,rar:c.rar,gcmds:String(c.gcmds||'').slice(0,2000),vid:(c.vid&&typeof c.vid==='object')?cleanVid(c.vid):undefined,hkOn:c.hkOn?true:undefined,hk:typeof c.hk==='string'&&c.hk?c.hk.slice(0,40):undefined,hks:Array.isArray(c.hks)?c.hks.slice(0,10).map(cleanHks):undefined,img:typeof c.img==='string'?c.img.slice(0,300000):'',blocks:Array.isArray(c.blocks)?c.blocks.slice(0,30).map(x=>String(x).slice(0,2000)):undefined,cm:c.cm==='rand'?'rand':'all',dly:+c.dly>0?Math.min(60000,Math.round(+c.dly)):undefined,gmul:c.gmul===false?false:undefined,bev:Array.isArray(c.bev)?c.bev.slice(0,30).map(x=>String(x||'').slice(0,80)):undefined,rep:Math.max(1,Math.min(20,Math.floor(+c.rep||1))),rgap:Math.max(0,Math.min(60000,Math.floor(+c.rgap>=0&&c.rgap!==undefined?+c.rgap:500))),gn:clampGn(c.gn||1),gns:Array.isArray(c.gns)?c.gns.map(clampGn):undefined,e:String(c.e||'✨').slice(0,4)})):[];MC.rar=MC.rar&&typeof MC.rar==='object'?MC.rar:{};
   MC.fold=Array.isArray(MC.fold)?MC.fold.map(x=>String(x).trim().slice(0,16)).filter((x,ix,a)=>x&&a.indexOf(x)===ix).slice(0,20):[];MC.fmap=(MC.fmap&&typeof MC.fmap==='object'&&!Array.isArray(MC.fmap))?MC.fmap:{};   // トリガーのフォルダ分け
   let pwSaved='';try{if(MC.save)pwSaved=localStorage.getItem('mcPw')||''}catch(e){}
   const save=()=>{try{localStorage.setItem('mcCfg',JSON.stringify({host:MC.host,port:MC.port,gap:MC.gap,rules:MC.rules,rar:MC.rar,cust:MC.cust,ord:MC.ord,fold:MC.fold,fmap:MC.fmap,save:MC.save}))}catch(e){try{note('トリガーの設定を保存できませんでした(ブラウザの保存容量がいっぱいです。「データを診断する」で確認してください)')}catch(e2){}}};
@@ -5015,7 +5017,7 @@ render();
     if(r&&r.win&&!r.winOff&&window.wlAdd)window.wlAdd(window.mulWin(r));   // トリガーが発動したときのWin数の増減(コマンドが空でも増減します)
     const bl=blocksOf(r).filter(t=>lines(t).length),hk=hkOf(r);if(!bl.length&&!hk)return !!r.mulStart;
     const mx=(r.mulOn&&window.mulLeft(r)>0)?mulClamp(r.mul):1;   // 倍率コントロールが効いているあいだは、発動回数が倍になります
-    const gm=(r.gmul&&vars&&+vars.count>1)?Math.min(50,Math.floor(+vars.count)):1,dly=Math.max(0,Math.min(60000,+r.dly||0));   // ギフト倍率: ギフトの個数だけ繰り返す / ディレイ: 発動までの待ち(ms)
+    const gm=(r.gmul!==false&&vars&&+vars.count>1)?Math.min(100,Math.floor(+vars.count)):1,dly=Math.max(0,Math.min(60000,+r.dly||0));   // ギフト倍率: ギフトの個数だけ繰り返す / ディレイ: 発動までの待ち(ms)
     const n=Math.min(200,Math.max(1,Math.min(20,Math.floor(+r.rep)||1))*mx*gm),gap=Math.max(0,Math.min(60000,r.rgap===undefined?(GTA?100:500):+r.rgap||0));
     const once=()=>{let ok=true;if(hk)ok=hkSend(hk,why);if(!bl.length)return ok;if(r.cm==='rand')return fire(bl[Math.random()*bl.length|0],vars,why)&&ok;bl.forEach(t=>{ok=fire(t,vars,why)&&ok});return ok};   // 全部: 上の欄から順に送る(ホットキーがあれば、先に押す)
     if(dly>0){for(let i=0;i<n;i++)setTimeout(once,dly+i*gap);return true}
@@ -5058,7 +5060,7 @@ render();
       wrap.appendChild(opt);
       const ck=document.createElement('div');ck.className='gtack';
       const mkC=(lab,tip,get,set)=>{const l=document.createElement('label');l.title=tip;const c=document.createElement('input');c.type='checkbox';c.checked=!!get();c.onchange=()=>{set(c.checked);save()};l.append(c,' '+lab);return l};
-      ck.append(mkC('ギフト倍率','ギフトを複数個もらったとき、その個数だけ繰り返します',()=>r.gmul,v=>{if(v)r.gmul=true;else delete r.gmul}),mkC('繰り返し倍率','倍率コントロールが動いているあいだ、繰り返す回数が倍になります',()=>r.mulOn,v=>{if(v){r.mulOn=true;if(!r.mul)r.mul=2}else delete r.mulOn}));
+      ck.append(mkC('ギフト倍率','ギフトを複数個もらったとき、その個数だけ繰り返します(最大100回)',()=>r.gmul!==false,v=>{if(v)delete r.gmul;else r.gmul=false}),mkC('倍率','倍率コントロールが動いているあいだ、繰り返す回数(とWinの増減)が倍になります',()=>r.mulOn,v=>{if(v){r.mulOn=true;if(!r.mul)r.mul=2}else delete r.mulOn}));
       const sel=document.createElement('select');sel.innerHTML='<option value="all">上から順に全部</option><option value="rand">ランダムで1つ</option>';sel.value=r.cm==='rand'?'rand':'all';sel.onchange=()=>{r.cm=sel.value;save()};ck.append(sel);
       wrap.appendChild(ck);
       const hr=document.createElement('div');hr.className='cmdhr';wrap.appendChild(hr);
@@ -5101,7 +5103,11 @@ render();
       const rn=document.createElement('input');rn.type='number';rn.min=1;rn.max=20;rn.step=1;rn.value=Math.max(1,Math.min(20,Math.floor(+r.rep)||1));rn.title='連続発動の回数(回)';rn.onchange=()=>{r.rep=Math.max(1,Math.min(20,Math.floor(+rn.value)||1));rn.value=r.rep;save()};
       const gi=document.createElement('input');gi.type='number';gi.min=0;gi.max=60;gi.step=0.1;gi.value=((r.rgap===undefined?500:+r.rgap||0)/1000);gi.title='連続発動の間隔(秒)';gi.onchange=()=>{r.rgap=Math.max(0,Math.min(60000,Math.round((+gi.value||0)*1000)));gi.value=r.rgap/1000;save()};
       const sel=document.createElement('select');sel.innerHTML='<option value="all">上から順に全部</option><option value="rand">ランダムで1つ</option>';sel.value=r.cm==='rand'?'rand':'all';sel.onchange=()=>{r.cm=sel.value;save()};
-      opt.append(mkF('繰り返し(回)',rn),mkF('間隔(秒)',gi),mkF('発動のしかた',sel));wrap.appendChild(opt);
+      opt.append(mkF('繰り返し(回)',rn),mkF('間隔(秒)',gi),mkF('発動のしかた',sel));wrap.appendChild(opt);opt.classList.add('cmdopt4');
+      {const ck=document.createElement('div');ck.className='gtack';   // Minecraftなどでも、ギフトの個数ぶん繰り返せるように(GTAの画面と同じチェック)
+        const mkC=(lab,tip,get,set)=>{const l=document.createElement('label');l.title=tip;const c=document.createElement('input');c.type='checkbox';c.checked=!!get();c.onchange=()=>{set(c.checked);save()};l.append(c,' '+lab);return l};
+        ck.append(mkC('ギフト倍率','ギフトを複数個もらったとき、その個数だけ繰り返します(最大100回)',()=>r.gmul!==false,v=>{if(v)delete r.gmul;else r.gmul=false}),mkC('倍率','倍率コントロールが動いているあいだ、繰り返す回数(とWinの増減)が倍になります',()=>r.mulOn,v=>{if(v){r.mulOn=true;if(!r.mul)r.mul=2}else delete r.mulOn}));
+        opt.appendChild(ck)}   // 「発動のしかた」の右に並べる
       const hr=document.createElement('div');hr.className='cmdhr';wrap.appendChild(hr);
       const hd=document.createElement('div');hd.className='cmdhead';const ht=document.createElement('span');ht.textContent=`コマンド ${r.blocks.length}/10`;
       const vb=document.createElement('button');vb.type='button';vb.className='cmdvar';vb.textContent='？ 変数';vb.title='コマンドに入れられる変数(押すと一覧が出ます)';hd.append(ht,vb);wrap.appendChild(hd);
@@ -5834,6 +5840,16 @@ render();
   if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
   // ===== パッチノート(更新内容)。新しい更新は、パブリックに公開するときだけ、先頭に足す。id が新しくなると、タブに赤い丸が出る =====
   const PATCH=[
+    {id:'2026-12-11',date:'12月11日',title:'スパファン、コメントトリガーの消費コイン・1日の回数、ほか',items:[
+      '【新機能】「スパファン」タブ: TikTokユーザーIDごとに、名前・コイン数・加入日(一か月後の更新日に、残りコインが設定の数に戻ります)・1日の回数を設定できます。残りのコインと回数も表示されます',
+      '【新機能】コメントトリガー: 決めた言葉と同じコメントが届くと、トリガーが発動します(ガチャも回せます)。「スパファン」のボタンで反応する人を選べます(何も選ばないと全員)',
+      '【新機能】消費コイン: チェックをオンにすると、スパファンのチェックが付いている人だけが発動できます。コインが足りるときはコインから使い、足りないときは「1日の回数」を使います。どちらも足りないとき、回数が0のときは発動しません',
+      '【新機能】テスト用ID(test): スパファンの一覧の先頭にあり、名前とIDは変えられず、消せません。トリガーの「▶ 発動」で、このIDのコインや回数を使ってテストできます(スパファンの選択画面には出ません)',
+      '【新機能】コメントでガチャを回せるトリガーを追加しました。プリセットは、保存ボタンで手動保存になりました(未保存のときは確認が出ます)',
+      'トリガー設定: 効果音と動画を横線ではさんで並べ、動画は「押して、動画・画像を選ぶ」の1つの欄で選べます。画面全体の角の丸みを少し小さくし、コマンド設定の余白も整えました',
+      'ホットキー: 「上から実行」と、3秒後に実行する「ディレイで実行」を追加しました。キーボードとマウスを切り替えても、ページが動きません',
+      'コイン数ランキングの見た目や、コインのアイコン、狭い画面でのタブの崩れを直しました'
+    ]},
     {id:'2026-12-07',date:'12月7日',title:'ギフト表の設定画面の整理、中継の自動終了、アプリ表示',items:[
       '【新機能】中継プログラムから開くページが、タブやブックマークバーのない専用ウィンドウ(アプリ表示)になり、画面を広く使えます(Chrome / Edge。ZINOVA_APP_WINDOW=0 で、普通のタブに戻せます)',
       '【新機能】ページ(ウィンドウ)を閉じると、中継プログラムも自動で終了します。中継がすでに動いているときは、もう1つ起動せず、ページだけを開きます',
@@ -5951,6 +5967,82 @@ render();
     if(!dOn&&!cost&&v.on!==false)return{ok:true,left:null};   // コインも回数も使わないトリガー
     return{ok:false,why:cost?(dOn?'both':'short'):'daily',cur}}
     if(!cost)return{ok:true};const cur=Math.max(0,Math.floor(+v.cur||0));if(cur<cost)return{ok:false,why:'short',cur};v.cur=cur-cost;save();try{draw()}catch(e){}return{ok:true,left:v.cur}};window.cmtCoinOn=c=>c.coinOn!==undefined?!!c.coinOn:(+c.cost>0);window.cmtGate=(c,uid,user)=>{if(!window.cmtCoinOn(c))return true;return window.cmtSpend(uid,user,c.cost,true).ok};window.cmtGateTest=c=>{if(!window.cmtCoinOn(c))return{ok:true};ensureTest();return window.cmtSpend('test','テスト',c.cost,true)};window.cmtTestSpend=cost=>{cost=Math.max(0,Math.floor(+cost||0));if(!cost)return{ok:true};ensureTest();try{draw()}catch(e){}return window.cmtSpend('test','テスト',cost)}}   // 入力は、次に開くときも覚えている
+  // ===== コメントの読み上げ(ブラウザの音声合成。ChromeやEdgeなら「Google 日本語」などの声が使えます)。配信用のオーバーレイでは読み上げません =====
+  const ttsEl=document.createElement('section');ttsEl.id='ttsCard';ttsEl.className='card';
+  {
+    const KEY='ttsCfg',D={on:false,engine:'',lang:'',voice:'',vol:1,rate:1,pitch:1,roles:[],name:true,max:80,q:6,cmd:true,url:true};
+    let C=Object.assign({},D);try{Object.assign(C,JSON.parse(localStorage.getItem(KEY)||'{}')||{})}catch(e){}
+    if(!Array.isArray(C.roles))C.roles=[];if(C.who==='fan'&&!C.roles.length)C.roles=['fan'];if(C.who==='follow'&&!C.roles.length)C.roles=['follower'];delete C.who;C.roles=C.roles.filter(k=>k!=='sub'&&k!=='friend');
+    const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}};
+    try{localStorage.removeItem('ttsKey')}catch(e){}   // 前に入れたAPIキーが残らないように消す
+    if(C.engine==='cloud')C.engine='';
+    const SS=window.speechSynthesis,isOv=document.documentElement.classList.contains('ov');
+    const inSt='font:inherit;font-size:13px;padding:0 8px;height:34px;box-sizing:border-box;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--tx)';
+    const mk=(t,css,txt)=>{const e=document.createElement(t);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;return e};
+    // 見出し + 読み上げのオン/オフ
+    const head=mk('h2','display:flex;align-items:center;gap:8px;margin:0 0 8px');   // 見出しを押すと、折りたためる(オン/オフのチェックは、見出しの中)
+    head.append(mk('span','flex:1','🗣 チャット読み上げ'));
+    const mkCk=(k,after)=>{const c=mk('input','width:22px;height:22px;margin:0;cursor:pointer;flex:none');c.type='checkbox';c.checked=!!C[k];c.onchange=()=>{C[k]=c.checked;save();if(after)after()};return c};
+    {const ck=mkCk('on',()=>{if(!C.on)try{SS.cancel()}catch(e){}});ck.onclick=e=>e.stopPropagation();ck.onkeydown=e=>e.stopPropagation();head.append(ck)}ttsEl.append(head);
+    if(!SS){ttsEl.append(mk('div','font-size:13px;opacity:.8','このブラウザは、音声の読み上げに対応していません(Chrome か Edge で開いてください)'));}
+    else ttsEl.append(mk('div','font-size:12px;opacity:.7;margin-bottom:8px','音は、このページ(アプリのウィンドウ)から出ます。OBSには、このウィンドウの音(またはデスクトップの音)を入れてください'));
+    // 音量
+    ttsEl.append(mk('div','font-weight:700;font-size:14px;margin:6px 0 2px','読み上げ音量'));
+    const vol=mk('input','width:100%;margin:0 0 10px;cursor:pointer');vol.type='range';vol.min=0;vol.max=1;vol.step=0.05;vol.value=C.vol;vol.oninput=()=>{C.vol=+vol.value;save()};ttsEl.append(vol);
+    // 声: エンジン / 言語 / 声
+    const se=mk('select',inSt+';width:100%;margin-bottom:8px'),sl=mk('select',inSt+';width:100%;margin-bottom:8px'),sv=mk('select',inSt+';width:100%;margin-bottom:10px');
+    se.title='声の種類(Googleなど)';sl.title='言語';sv.title='声';
+    const eng=v=>/google/i.test(v.name)?'Google':/microsoft/i.test(v.name)?'Microsoft':'その他';
+    let LN=null;try{LN=new Intl.DisplayNames(['ja'],{type:'language'})}catch(e){}
+    const langName=c=>{try{return (LN&&LN.of(c))||c}catch(e){return c}};
+    const VO=()=>{try{return SS.getVoices()||[]}catch(e){return []}};
+    const opt=(sel,list,cur)=>{sel.innerHTML='';for(const [v,t] of list){const o=mk('option',null,t);o.value=v;sel.append(o)}sel.value=list.some(x=>x[0]===cur)?cur:(list[0]?list[0][0]:'')};
+    const fill=()=>{const vo=VO();const es=[...new Set(vo.map(eng))].sort((a,b)=>(b==='Google')-(a==='Google')||a.localeCompare(b));
+      const ce=es.includes(C.engine)?C.engine:(es.includes('Google')?'Google':es[0]||'');opt(se,es.map(x=>[x,x]),ce);
+      const ls=[...new Set(vo.filter(v=>eng(v)===se.value).map(v=>String(v.lang).split(/[-_]/)[0].toLowerCase()))].sort((a,b)=>(b==='ja')-(a==='ja')||a.localeCompare(b));
+      opt(sl,ls.map(x=>[x,langName(x)]),ls.includes(C.lang)?C.lang:(ls.includes('ja')?'ja':ls[0]));
+      const vs=vo.filter(v=>eng(v)===se.value&&String(v.lang).split(/[-_]/)[0].toLowerCase()===sl.value);
+      opt(sv,vs.map(v=>[v.name,v.name.replace(/^(Google|Microsoft)\s*/i,'')+' ('+v.lang+')']),C.voice)};
+    se.onchange=()=>{C.engine=se.value;C.lang='';C.voice='';fill();C.lang=sl.value;C.voice=sv.value;save()};
+    sl.onchange=()=>{C.lang=sl.value;C.voice='';fill();C.voice=sv.value;save()};
+    sv.onchange=()=>{C.voice=sv.value;save()};
+    fill();try{SS.addEventListener('voiceschanged',fill)}catch(e){}
+    ttsEl.append(se,sl,sv);
+    // 読む人(複数選べる。何も選ばないと全員)
+    ttsEl.append(mk('div','font-weight:700;font-size:14px;margin:2px 0 6px','読む人'));
+    const chips=mk('div','display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px');
+    const RL=[['follower','フォロワー','TikTokで、あなたをフォローしている人(相互フォローの人も入ります)'],['mod','モデレーター','モデレーターの人'],['fan','スパファン','スパファンのタブで、チェックの付いている人']];
+    const paint=()=>{for(const b of chips.children){const on=C.roles.includes(b.dataset.k);b.style.background=on?'var(--ac)':'var(--card)';b.style.color=on?'#fff':'var(--tx)';b.style.borderColor=on?'var(--ac)':'var(--line)'}};
+    for(const [k,t,tip] of RL){const b=mk('button','padding:4px 10px;font-size:13px;border-radius:5px',t);b.dataset.k=k;b.title=tip;b.onclick=()=>{const i=C.roles.indexOf(k);if(i<0)C.roles.push(k);else C.roles.splice(i,1);save();paint()};chips.append(b)}
+    ttsEl.append(chips,mk('div','font-size:12px;opacity:.7;margin-bottom:10px','何も選ばないと、全員のコメントを読みます。選んだ中の、どれかに当てはまる人を読みます'));paint();
+    // テスト
+    const tr=mk('div','display:flex;gap:8px;margin-bottom:8px');
+    const ti=mk('input',inSt+';flex:1;min-width:0;height:44px;font-size:15px');ti.type='text';ti.value='こんにちは';
+    const bt=mk('button','font-weight:700;padding:0 14px;height:44px;flex:none;background:var(--ac);border-color:var(--ac);color:#fff','再生');
+    tr.append(ti,bt);ttsEl.append(tr);
+    const fr=mk('div','display:flex;align-items:center;justify-content:space-between');const qn=mk('span','font-size:13px','キュー: 0');
+    const br=mk('button','background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700','リセット');fr.append(qn,br);ttsEl.append(fr);
+    // 詳細設定
+    const dt=mk('details','margin-top:12px');dt.append(mk('summary','cursor:pointer;font-size:13px','詳細設定'));ttsEl.append(dt);
+    const row=(label,el,tip)=>{const r=mk('div','display:flex;gap:10px;align-items:center;margin:8px 0');const l=mk('span','flex:1 1 0;min-width:0;font-size:13px',label);if(tip)l.title=tip;r.append(l,el);dt.append(r)};
+    const mkNum=(k,min,max,step)=>{const i=mk('input',inSt+';width:80px;flex:none');i.type='number';i.min=min;i.max=max;i.step=step;i.value=C[k];i.onchange=()=>{let v=+i.value;if(!isFinite(v))v=D[k];v=Math.min(max,Math.max(min,v));C[k]=v;i.value=v;save()};return i};
+    {const r=mk('div','display:flex;gap:8px;align-items:center;margin:8px 0');const lab=t=>mk('span','font-size:13px;flex:none',t);const n1=mkNum('rate',0.5,2,0.1),n2=mkNum('pitch',0,2,0.1);n1.style.width=n2.style.width='68px';n1.title='1が標準';n2.title='1が標準';const g=mk('span','flex:1');r.append(lab('速さ'),n1,g,lab('高さ'),n2);dt.append(r)}
+    const ck2=k=>{const c=mkCk(k);return c};
+    row('名前も読む',ck2('name'),'「〇〇さん、コメント」の形で読みます');
+    row('!や/で始まるコメントは読まない',ck2('cmd'),'コマンドのようなコメントを読みません');
+    row('URLは読まない',ck2('url'),'URLの部分を「URL」と読みます');
+    row('最大の文字数',mkNum('max',10,200,1),'これより長いコメントは、ここで切ります');
+    row('待ちの数',mkNum('q',1,30,1),'読み上げの順番待ちが、この数を超えたら、新しいコメントは読みません');
+    let pend=0;const upd=()=>{qn.textContent='キュー: '+pend};
+    const norm=t=>String(t||'').replace(/^@+/,'').trim().toLowerCase();
+    const isFan=(uid,nick)=>{try{const a=norm(uid),b=norm(nick);return (window.cmtUids?window.cmtUids():[]).some(x=>x.id&&x.id!=='test'&&x.on!==false&&(norm(x.id)===a||norm(x.id)===b))}catch(e){return false}};
+    const clean=t=>{let x=String(t||'');if(C.url)x=x.replace(/https?:\/\/\S+/gi,'URL');x=x.replace(/[0-9#*]\uFE0F?\u20E3|[\p{Extended_Pictographic}\p{Emoji_Presentation}\p{Emoji_Modifier}\p{Regional_Indicator}\u{E0020}-\u{E007F}\u2600-\u27BF\u2B00-\u2BFF\u200D\u20E3\uFE0E\uFE0F]/gu,'').replace(/(.)\1{4,}/gu,'$1$1$1').replace(/\s+/g,' ').trim();return x.slice(0,Math.max(10,C.max|0||80))};
+    const say=(text,force)=>{if(!SS)return;if(!force&&pend>=Math.max(1,C.q|0||6))return;const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';const vo=VO();let v=C.voice&&vo.find(q=>q.name===C.voice);if(!v)v=vo.find(q=>/^ja/i.test(q.lang)&&/google/i.test(q.name))||vo.find(q=>/^ja/i.test(q.lang));if(v){u.voice=v;u.lang=v.lang}u.rate=+C.rate||1;u.pitch=+C.pitch;u.volume=Math.min(1,Math.max(0,+C.vol));pend++;upd();const dn=()=>{pend=Math.max(0,pend-1);upd()};u.onend=dn;u.onerror=dn;try{SS.speak(u)}catch(e){dn()}};
+    bt.onclick=()=>say((ti.value||'').trim()||'こんにちは',true);br.onclick=()=>{try{SS.cancel()}catch(e){}pend=0;upd()};
+    window.ttsSpeak=(nick,text,uid,follow,mod,sub)=>{if(isOv||!C.on||!SS)return;let x=String(text||'').trim();if(!x)return;if(C.cmd&&/^[!！\/／]/.test(x))return;
+      if(C.roles.length){const f=+follow||0,hit={follower:f>=1,mod:!!mod,fan:isFan(uid,nick)};if(!C.roles.some(k=>hit[k]))return}
+      x=clean(x);if(!x)return;{const nm=C.name&&nick?clean(String(nick).slice(0,20)):'';say((nm?nm+'さん、':'')+x)}};
+  }
   const tabs=[
     ['gset','🔔','トリガー',gsCardEl],
     ['lay','📱','縦型レイアウト',$('layCard')],
@@ -5996,7 +6088,7 @@ render();
       box.appendChild(b);
     });
   };
-  prev.append(qc,rarCard,rankCard,likeCard,logCard);
+  prev.append(qc,rarCard,ttsEl,rankCard,likeCard,logCard);
   window.qcBuild();
   {let sg='';setInterval(()=>{try{const n=JSON.stringify([window.mcCustoms&&window.mcCustoms(),slotActive().filter(g=>g.like==='M').map(g=>slotCfg[g.n]&&[g.n,slotCfg[g.n].listed,slotCfg[g.n].on,slotCfg[g.n].label])]);if(n!==sg){sg=n;window.qcBuild()}}catch(e){}},700)}   // プリセットを変えたときなど、読み込みの順番に関係なく、最新の内容にそろえる   // 確率設定は、トリガー設定と同じ高さの、右の列に置く   // オーバーレイの表示画面は、ページの一番上に置く
   const btns={};
@@ -6024,7 +6116,7 @@ render();
       folds.push(set);
     });
   }
-  [...pinned,rankCard,likeCard,logCard,rarCard].forEach(makeFoldable);
+  [...pinned,rankCard,likeCard,logCard,rarCard,ttsEl].forEach(makeFoldable);
   tabs.forEach(([,,,el])=>{if(el!==gsCardEl&&[...el.children].filter(c=>c.tagName==='H2').length>=2)makeFoldable(el)});   // トリガー設定は、追加ボタンが隠れないよう折りたたまない
   tabs.forEach(([k,ic,name,el])=>{
     const b=mk('button');b.textContent=name;b.onclick=()=>show(k);
