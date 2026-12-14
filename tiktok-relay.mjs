@@ -320,6 +320,8 @@ function startTikfinity(room) {
     if (room.conn !== adapter) return;
     opened = true;
     room.tries = 0;
+    room.tfLive = null;   // つないだだけでは、まだ「TikTokの配信中」とは見なさない(TikFinityから配信のイベントが届くか、配信中の知らせが来たら、配信中にする)
+    broadcast(room, { type: 'tfLive', isLive: null });
     setStatus(room, 'connected', 'TikFinityに接続しました(TikTokの配信につながっているかは、TikFinityの画面で確認してください)');
   });
   const tfMsgs = new Set(), tfStreak = new Map();
@@ -336,6 +338,7 @@ function startTikfinity(room) {
     seen.set(ev, n);
     if (n <= 3) log(`[@${room.id}] TikFinity 受信(${ev || '種類なし'} ${n}件目): ${raw.slice(0, 300)}`);
     if (!d || typeof d !== 'object') return;
+    if (room.tfLive === null && ev !== 'config' && ev !== 'livestatuschange') { room.tfLive = true; broadcast(room, { type: 'tfLive', isLive: true }); }   // 視聴者数・コメント・ギフトなどが届いた = TikTokにつながっている
     if (ev === 'livestatuschange') {   // TikFinityが「TikTokの配信につながっているか」を知らせてくるイベント(isLive が true/false)
       if (typeof d.isLive === 'boolean') { room.tfLive = d.isLive; broadcast(room, { type: 'tfLive', isLive: d.isLive }); }   // 画面の文言は変えず、経過時間のカウントだけに使う
       return;
@@ -410,6 +413,7 @@ async function startRoom2(room) {
   let conn;
   try { conn = new Conn(room.id, opts); } catch (e) { conn = new Conn(room.id, {}); log(`[@${room.id}] 接続オプションを使えませんでした: ${e?.message || e}`); }
   room.conn = conn;
+  room.tfLive = undefined;   // 直接つなぐときは、TikFinityの配信状態は使わない
   const t0 = Date.now();
   conn.on('gift', (data) => onGiftEv(room, data));
   conn.on('like', (data) => onLikeEv(room, data));
@@ -1075,8 +1079,8 @@ wss.on('connection', (ws, req) => {
     room.clients.add(ws);
     ws._room = room;
     log(`  ページがつながりました(${room.src === 'tikfinity' ? 'TikFinity経由' : '直接'} / このルームのページ: ${room.clients.size}台)`);
+    if (room.src === 'tikfinity' && (typeof room.tfLive === 'boolean' || room.tfLive === null)) send(ws, { type: 'tfLive', isLive: room.tfLive });   // 先に配信の状態を知らせる(状態の知らせで、数え始めてしまわないように)
     if (room.status) send(ws, room.status);
-    if (typeof room.tfLive === 'boolean') send(ws, { type: 'tfLive', isLive: room.tfLive });
     if (room.gifts.length) send(ws, { type: 'giftList', gifts: room.gifts });
     if (room.likeTotal) send(ws, likeState(room));
   };

@@ -1105,7 +1105,7 @@ const st={total:0,sup:{},likes:{},snd:true,follow:0,t0:Date.now()};
 // 経過時間・カウントダウンの開始時刻は、ページを開き直しても(プリセット変更などで)リセットされないように、ブラウザに覚えておく
 (function(){let t=0;try{const v=+localStorage.getItem('sbT0');if(v>0&&v<=Date.now()&&Date.now()-v<86400000)t=v}catch(e){}   // 配信が始まるまでは 0(動かない)
   Object.defineProperty(st,'t0',{get(){return t},set(v){t=+v||0;try{if(t>0)localStorage.setItem('sbT0',String(t));else localStorage.removeItem('sbT0')}catch(e){}},enumerable:true})})();
-function sbLive(){try{return !!tk.live&&tk.tfLive!==false}catch(e){return false}}   // TikFinity経由のときは、TikFinityが「配信中」と知らせている間だけ   // TikTokの配信につながっているか
+function sbLive(){try{return !!tk.live&&tk.tfLive!==false&&tk.tfLive!==null}catch(e){return false}}   // TikFinity経由のときは、TikFinityが「配信中」と知らせている間だけ   // TikTokの配信につながっているか
 function sbStart(){st.t0=sbLive()?Date.now():0;st._fz=0}   // 配信中なら今から数え始める。まだなら、動かさない
 // ===== ステータスバー(配信時間 / 新規フォロワー / もらったコイン / Win) =====
 // Win数は、あとで追加する機能と連動させる窓口です: window.setWin(いまの数, 目標) / window.addWin(増減) / 中継から {type:'win',n:数,goal:目標} でも更新できます
@@ -4599,11 +4599,11 @@ render();
       rg.oninput=()=>{r.value=+rg.value;out.textContent=r.value;save();later()};
       row.querySelector('.rm').onclick=()=>{delete PV.rules[g.n];delete gs['trg:p:'+g.n];try{saveGs()}catch(e){}save();build();later()};   // 外したら、強さや回数などの設定も覚えずに初期化する
       const r2=document.createElement('div');r2.className='pvrow2';
-      r2.innerHTML=`<label>回数 <input type="number" min="1" max="99" step="1" value="${r.times}"> 回</label><label>1回ごとの間隔 <input type="number" min="0" max="60" step="0.1" value="${r.gap}"> 秒</label><button type="button" class="pvt" title="このギフトの設定どおりに、中継経由で送ります">▶ テスト</button><span>${r.times>1?'':'(回数を2回以上にすると、間隔を空けて続けて送ります)'}</span>`;
+      r2.innerHTML=`<label>回数 <input type="number" min="1" max="99" step="1" value="${r.times}"> 回</label><label>1回ごとの間隔 <input type="number" min="0" max="60" step="0.1" value="${r.gap}"> 秒</label><button type="button" class="pvt" title="このギフトの設定どおりに、中継経由で送ります">▶ テスト</button><button type="button" class="pvt tlive" title="ライブと同じ流れで送ります(本物のギフトと同じ処理)。Shiftを押しながらだと、コインや集計にも数えます">📡 ライブ</button><span></span>`;
       const [tm,gp]=r2.querySelectorAll('input'),hint=r2.querySelector('span:last-of-type');
-      tm.onchange=()=>{r.times=Math.round(clampN(tm.value,1,99,1));tm.value=r.times;hint.textContent=r.times>1?'':'(回数を2回以上にすると、間隔を空けて続けて送ります)';save();later()};
+      tm.onchange=()=>{r.times=Math.round(clampN(tm.value,1,99,1));tm.value=r.times;save();later()};
       gp.onchange=()=>{r.gap=Math.round(clampN(gp.value,0,60,0)*10)/10;gp.value=r.gap;save();later()};
-      const tb=r2.querySelector('.pvt');
+      const tb=r2.querySelector('.pvt');r2.querySelector('.tlive').onclick=e=>liveSend(g,e);
       tb.onclick=()=>r.type==='zap'?directBurst({type:r.type,value:r.value,times:r.times,gap:r.gap,wake:WAKE},g.n):twoStep(tb,r.type,()=>msg({type:'pavlokTestRule',label:g.n,kind:r.type,value:Math.min(PV.max,r.value),times:r.times,gapMs:Math.round(r.gap*1000),wake:WAKE}));
       if(window.mcGnCtl){const gl=document.createElement('span');gl.style.cssText='display:inline-flex;align-items:center;gap:6px;margin-left:auto';gl.append('ガチャ ',window.mcGnCtl(r,()=>build(),(()=>{const v=($('pvPre')||{}).dataset.eff;return v==null||v===''?null:+v})()));r2.append(gl)}   // ガチャの景品に入れる(番号とレアリティ)
       const sd=document.createElement('div');sd.style.margin='4px 0';   // 効果音(ギフトが届いたときに鳴らす)
@@ -6240,8 +6240,9 @@ render();
 (function(){
   if(new URLSearchParams(location.hash.slice(1)).get('ov'))return;
   const card=document.getElementById('gsCard');if(!card)return;
-  const RARK=['rarDef','rarPresets2','rarItemImg','rarItemCmd'];   // レアリティの設定(数・名前・色・確率)も、プリセットごとに別々に保存する
-  const KEYS=['slotCfg','slotOrd','mcCfg','giftSfx','gsMaster','gachaSnd','pvRules','pvOrd','trgGame','steMobile'].concat(RARK);   // 各トリガーの初期音量(trgDefVol)は、プリセットに入れない(全プリセット共通)
+  const RARK=['rarDef','rarPresets2','rarItemImg','rarItemCmd'];   // レアリティの設定(数・名前・色・確率)。全プリセット共通
+  const KEYS=['slotCfg','slotOrd','mcCfg','giftSfx','gsMaster','gachaSnd','pvRules','pvOrd','trgGame','steMobile'];   // レアリティ・確率の設定(RARK)は、全プリセットで共通。プリセットには入れず、切り替えても変わらない(昔のプリセットに残っている分は、使わない)
+     // 各トリガーの初期音量(trgDefVol)は、プリセットに入れない(全プリセット共通)
   const LK='trgPresets';
   const snap=()=>{const o={};KEYS.forEach(k=>{try{let v=localStorage.getItem(k);
       if(k==='trgGame'&&st&&Array.isArray(st.list)){const c=st.list.find(x=>x&&x.id===st.cur);if(c&&c.data)v=c.data.trgGame==null?null:c.data.trgGame}   /* ゲームの種類は、プリセット自身の設定を使う(画面に残った古い値を、コピーや保存に混ぜない) */
